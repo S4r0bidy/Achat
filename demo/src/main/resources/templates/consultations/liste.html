@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Consultations')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Consultations fournisseurs</h1>
+    <div class="carte p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-achat align-middle mb-0">
+                <thead>
+                <tr><th>Reference</th><th>Demande</th><th>Besoin</th><th class="text-end">Fournisseurs</th>
+                    <th>Statut</th><th>Creee le</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${consultations}">
+                    <td><a th:href="@{'/consultations/' + ${c.id}}" th:text="${c.reference}">CONS</a></td>
+                    <td><a th:href="@{'/demandes/' + ${c.demande.id}}" th:text="${c.demande.reference}">DA</a></td>
+                    <td th:text="${c.demande.besoin}">Besoin</td>
+                    <td class="text-end" th:text="${c.nombreFournisseurs}">0</td>
+                    <td><span class="badge bg-secondary badge-statut" th:text="${c.statut.libelle}">Statut</span></td>
+                    <td class="petit texte-doux" th:text="${c.dateCreation}">Date</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/consultations/' + ${c.id}}">Ouvrir</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(consultations)}"><td colspan="7" class="texte-doux">Aucune consultation.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

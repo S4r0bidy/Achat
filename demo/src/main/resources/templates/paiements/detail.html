@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Paiement')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="entete-document mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${paiement.reference}">PAY</h1>
+            <p class="texte-doux mb-0">
+                <span th:text="${paiement.datePaiement}">Date</span> -
+                <span th:text="${paiement.moyen}">Moyen</span>
+                <span th:if="${paiement.referenceBancaire}" th:text="' - ref. ' + ${paiement.referenceBancaire}"></span>
+            </p>
+        </div>
+        <div class="text-end">
+            <div class="h5 mb-0 montant" th:text="${#numbers.formatDecimal(paiement.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</div>
+            <div class="petit texte-doux">
+                Disponible :
+                <strong th:text="${#numbers.formatDecimal(paiement.montantDisponible,1,'POINT',0,'COMMA')} + ' Ar'">0</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="carte">
+                <h2>Affectations</h2>
+                <table class="table table-achat align-middle mb-0">
+                    <thead><tr><th>Facture</th><th>Fournisseur</th><th class="text-end">Montant affecte</th><th>Date</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${paiement.affectations}">
+                        <td><a th:href="@{'/factures/' + ${a.facture.id}}" th:text="${a.facture.reference}">FAC</a></td>
+                        <td th:text="${a.facture.fournisseur.nom}">Fournisseur</td>
+                        <td class="text-end montant" th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')}">0</td>
+                        <td class="petit" th:text="${a.dateAffectation}">Date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(paiement.affectations)}">
+                        <td colspan="4" class="texte-doux">Aucune affectation.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="carte">
+                <h2>Historique</h2>
+                <ul class="list-unstyled chrono mb-0">
+                    <li th:each="h : ${historiques}">
+                        <div class="petit d-flex justify-content-between">
+                            <strong th:text="${h.action}">Action</strong>
+                            <span class="texte-doux" th:text="${h.dateAction}">Date</span>
+                        </div>
+                        <div class="petit texte-doux" th:text="${h.utilisateur}"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="carte">
+                <h2>Affecter a une facture</h2>
+                <form th:if="${paiement.montantDisponible.signum() > 0}"
+                      th:action="@{'/paiements/' + ${paiement.id} + '/affecter'}" method="post">
+                    <label class="form-label petit">Facture validee</label>
+                    <select class="form-select form-select-sm mb-2" name="factureId" required>
+                        <option value="">Choisir...</option>
+                        <option th:each="f : ${facturesPayables}" th:value="${f.id}"
+                                th:text="${f.reference} + ' - ' + ${f.fournisseur.nom} + ' - reste ' + ${#numbers.formatDecimal(factureService.resteDu(f),1,'POINT',0,'COMMA')} + ' Ar'">
+                            Facture
+                        </option>
+                    </select>
+                    <label class="form-label petit">Montant affecte (Ar)</label>
+                    <input class="form-control form-control-sm mb-2" type="number" step="0.01" min="0.01"
+                           name="montant" required>
+                    <button class="btn btn-sm w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                        Affecter
+                    </button>
+                </form>
+                <p class="petit texte-doux mb-0" th:if="${paiement.montantDisponible.signum() <= 0}">
+                    Ce paiement est integralement affecte.
+                </p>
+            </div>
+            <div class="carte">
+                <h2>Regles</h2>
+                <ul class="petit texte-doux mb-0 ps-3">
+                    <li>Une facture bloquee n'est jamais payable.</li>
+                    <li>Une facture peut recevoir plusieurs paiements.</li>
+                    <li>Les affectations ne peuvent pas depasser le reste du de la facture.</li>
+                    <li>Le statut A payer / Partiellement payee / Soldee decoule des montants affectes.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

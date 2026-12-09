@@ -1,0 +1,114 @@
+:root {
+    --achat-vert: #1f6f4a;
+    --achat-vert-clair: #e8f3ec;
+}
+
+body {
+    background-color: #f5f6f7;
+    font-size: 0.93rem;
+}
+
+.navbar-achat {
+    background-color: var(--achat-vert);
+}
+
+.navbar-achat .nav-link {
+    color: rgba(255, 255, 255, .85);
+    font-size: .875rem;
+}
+
+.navbar-achat .nav-link:hover,
+.navbar-achat .nav-link.active {
+    color: #fff;
+}
+
+.carte {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.carte h2,
+.carte h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: .9rem;
+}
+
+.kpi {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-left: 4px solid var(--achat-vert);
+    border-radius: .4rem;
+    padding: .75rem 1rem;
+    height: 100%;
+}
+
+.kpi .valeur {
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kpi .libelle {
+    font-size: .78rem;
+    color: #616b74;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.table-achat {
+    font-size: .875rem;
+}
+
+.table-achat th {
+    text-transform: uppercase;
+    font-size: .72rem;
+    letter-spacing: .03em;
+    color: #5a646d;
+    background: var(--achat-vert-clair);
+    white-space: nowrap;
+}
+
+.entete-document {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.montant {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.badge-statut {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.chrono li {
+    padding-left: .25rem;
+    margin-bottom: .5rem;
+}
+
+.petit {
+    font-size: .8rem;
+}
+
+.texte-doux {
+    color: #6c757d;
+}
+
+@media print {
+    .navbar-achat, .noprint {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+    }
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Bon de commande')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="entete-document mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${commande.reference}">BC-2026-0001</h1>
+            <p class="texte-doux mb-0">
+                Fournisseur <strong th:text="${commande.fournisseur.nom}">Fournisseur</strong>
+                - demande <a th:href="@{'/demandes/' + ${commande.demande.id}}"
+                             th:text="${commande.demande.reference}">DA</a>
+                - version <span th:text="${commande.version}">1</span>
+            </p>
+        </div>
+        <span class="badge bg-secondary badge-statut fs-6" th:text="${commande.statut.libelle}">Statut</span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="carte">
+                <h2>Lignes commandees</h2>
+                <div class="table-responsive">
+                    <table class="table table-achat align-middle">
+                        <thead>
+                        <tr><th>Designation</th><th class="text-end">Quantite</th><th class="text-end">PU HT</th>
+                            <th class="text-end">TVA %</th><th class="text-end">Total HT</th>
+                            <th class="text-end">Recu</th><th class="text-end">Facture</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${commande.lignes}">
+                            <td th:text="${l.designation}">Article</td>
+                            <td class="text-end" th:text="${l.quantite}">0</td>
+                            <td class="text-end montant" th:text="${#numbers.formatDecimal(l.prixUnitaire,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end" th:text="${l.tauxTva}">0</td>
+                            <td class="text-end montant" th:text="${#numbers.formatDecimal(l.montantHt,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end" th:text="${l.quantiteRecue}">0</td>
+                            <td class="text-end" th:text="${l.quantiteFacturee}">0</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr><th colspan="4" class="text-end">Total HT</th>
+                            <th class="text-end montant"
+                                th:text="${#numbers.formatDecimal(commande.montantHt,1,'POINT',0,'COMMA')}">0</th>
+                            <th colspan="2"></th></tr>
+                        <tr><th colspan="4" class="text-end">TVA</th>
+                            <th class="text-end montant"
+                                th:text="${#numbers.formatDecimal(commande.montantTva,1,'POINT',0,'COMMA')}">0</th>
+                            <th colspan="2"></th></tr>
+                        <tr><th colspan="4" class="text-end">Total TTC</th>
+                            <th class="text-end montant"
+                                th:text="${#numbers.formatDecimal(commande.montantTtc,1,'POINT',0,'COMMA')} + ' Ar'">0</th>
+                            <th colspan="2"></th></tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <p class="petit texte-doux mb-0">
+                    Delai de livraison : <span th:text="${commande.delaiLivraisonJours}">0</span> jours -
+                    delai de paiement : <span th:text="${commande.delaiPaiementJours}">30</span> jours.
+                </p>
+            </div>
+
+            <div class="carte">
+                <h2>Receptions liees</h2>
+                <table class="table table-sm table-achat mb-0">
+                    <thead><tr><th>Reference</th><th>Date</th><th>BL</th><th>Statut</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${receptions}">
+                        <td th:text="${r.reference}">REC</td>
+                        <td th:text="${r.dateReception}">Date</td>
+                        <td th:text="${r.numeroBonLivraison}">BL</td>
+                        <td th:text="${r.statut.libelle}">Statut</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/receptions/' + ${r.id}}">Ouvrir</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(receptions)}"><td colspan="5" class="texte-doux">Aucune reception.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="carte">
+                <h2>Historique</h2>
+                <ul class="list-unstyled chrono mb-0">
+                    <li th:each="h : ${historiques}">
+                        <div class="petit d-flex justify-content-between">
+                            <strong th:text="${h.action}">Action</strong>
+                            <span class="texte-doux" th:text="${h.dateAction}">Date</span>
+                        </div>
+                        <div class="petit texte-doux" th:text="${h.utilisateur} + (${h.motif} != null ? ' - ' + ${h.motif} : '')">
+                            Auteur
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="carte">
+                <h2>Actions</h2>
+                <form th:if="${commande.statut.name() == 'BROUILLON'}"
+                      th:action="@{'/commandes/' + ${commande.id} + '/emettre'}" method="post" class="mb-2"
+                      sec:authorize="hasRole('ACHETEUR')">
+                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                        Emettre et transmettre
+                    </button>
+                </form>
+                <a class="btn btn-outline-secondary w-100 mb-2" th:href="@{'/commandes/' + ${commande.id} + '/imprimer'}"
+                   target="_blank">Version imprimable / PDF</a>
+                <a class="btn btn-outline-secondary w-100 mb-2"
+                   th:if="${commande.statut.name() == 'EMISE' or commande.statut.name() == 'PARTIELLEMENT_RECEPTIONNEE'}"
+                   th:href="@{'/receptions/nouvelle/' + ${commande.id}}"
+                   sec:authorize="hasAnyRole('MAGASINIER','ADMIN')">Enregistrer une reception</a>
+                <a class="btn btn-outline-secondary w-100 mb-2"
+                   th:if="${commande.statut.name() == 'EMISE' or commande.statut.name() == 'PARTIELLEMENT_RECEPTIONNEE' or commande.statut.name() == 'RECEPTIONNEE'}"
+                   th:href="@{'/factures/nouvelle/' + ${commande.id}}"
+                   sec:authorize="hasAnyRole('FINANCE','ADMIN')">Saisir une facture</a>
+                <form th:if="${commande.statut.name() != 'CLOTUREE'}"
+                      th:action="@{'/commandes/' + ${commande.id} + '/cloturer'}" method="post"
+                      sec:authorize="hasAnyRole('ACHETEUR','ADMIN')">
+                    <button class="btn btn-sm btn-outline-danger w-100" type="submit">Cloturer le bon de commande</button>
+                </form>
+            </div>
+            <div class="carte">
+                <h2>Rappel</h2>
+                <p class="petit texte-doux mb-0">
+                    L'approbation du bon de commande ne cree aucun stock. Le stock est alimente uniquement
+                    a la validation d'une reception, une seule fois.
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Connexion')}"></head>
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center">
+<div class="carte shadow-sm" style="max-width: 420px; width: 100%;">
+    <h1 class="h4 fw-semibold mb-1">Gestion des achats</h1>
+    <p class="texte-doux petit mb-4">Acces reserve aux comptes RH actifs disposant d'un role Achat.</p>
+
+    <div class="alert alert-danger" th:if="${param.error}">Identifiant ou mot de passe incorrect, ou compte RH desactive.</div>
+    <div class="alert alert-warning" th:if="${param.logout}">Vous etes deconnecte.</div>
+    <div class="alert alert-warning" th:if="${param.expired}">Votre session a expire. Veuillez vous reconnecter.</div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="username">Identifiant RH</label>
+            <input class="form-control" id="username" name="username" required autofocus>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Mot de passe</label>
+            <input class="form-control" id="password" name="password" type="password" required>
+        </div>
+        <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">Se connecter</button>
+    </form>
+
+    <hr class="my-4">
+    <p class="petit texte-doux mb-1"><strong>Comptes de demonstration</strong></p>
+    <ul class="petit texte-doux mb-0 ps-3">
+        <li>admin / admin123 (Administrateur)</li>
+        <li>demandeur / demandeur123</li>
+        <li>acheteur / acheteur123</li>
+        <li>finance / finance123</li>
+        <li>magasinier / magasinier123</li>
+        <li>appro1, appro2, appro3 (N1/N2/N3)</li>
+    </ul>
+</div>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

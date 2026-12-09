@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Stock')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Stock et mouvements</h1>
+
+    <div class="row g-3">
+        <div class="col-xl-6">
+            <div class="carte">
+                <h2>Articles</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead><tr><th>Code</th><th>Designation</th><th class="text-end">Disponible</th>
+                            <th class="text-end">Quarantaine</th><th class="text-end">Prix reference</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${articles}">
+                            <td th:text="${a.code}">ART</td>
+                            <td th:text="${a.designation}">Article</td>
+                            <td class="text-end fw-semibold" th:text="${a.stockDisponible}">0</td>
+                            <td class="text-end" th:text="${a.stockQuarantaine}">0</td>
+                            <td class="text-end montant" th:text="${#numbers.formatDecimal(a.prixReference,1,'POINT',0,'COMMA')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="carte">
+                <h2>Derniers mouvements</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead><tr><th>Date</th><th>Article</th><th>Type</th><th class="text-end">Quantite</th>
+                            <th>Document</th><th>Auteur</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${mouvements}">
+                            <td class="petit" th:text="${m.dateMouvement}">Date</td>
+                            <td th:text="${m.article.code}">ART</td>
+                            <td class="petit" th:text="${m.type.libelle}">Type</td>
+                            <td class="text-end" th:text="${m.quantite}">0</td>
+                            <td class="petit" th:text="${m.referenceDocument}">REF</td>
+                            <td class="petit" th:text="${m.auteur != null ? m.auteur.nomComplet : '-'}">-</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(mouvements)}"><td colspan="6" class="texte-doux">Aucun mouvement.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

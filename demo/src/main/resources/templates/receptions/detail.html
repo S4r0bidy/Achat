@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Reception')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="entete-document mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${reception.reference}">REC</h1>
+            <p class="texte-doux mb-0">
+                Commande <a th:href="@{'/commandes/' + ${reception.bonCommande.id}}"
+                            th:text="${reception.bonCommande.reference}">BC</a>
+                - BL <span th:text="${reception.numeroBonLivraison}">BL</span>
+                - recue le <span th:text="${reception.dateReception}">date</span>
+            </p>
+        </div>
+        <span class="badge bg-secondary badge-statut fs-6" th:text="${reception.statut.libelle}">Statut</span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="carte">
+                <h2>Quantites</h2>
+                <div class="table-responsive">
+                    <table class="table table-achat align-middle">
+                        <thead>
+                        <tr><th>Designation</th><th class="text-end">Commandee</th><th class="text-end">Livree</th>
+                            <th class="text-end">Recue</th><th class="text-end">Acceptee</th>
+                            <th class="text-end">Refusee</th><th class="text-end">Surplus</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${reception.lignes}">
+                            <td th:text="${l.ligneCommande.designation}">Article</td>
+                            <td class="text-end" th:text="${l.ligneCommande.quantite}">0</td>
+                            <td class="text-end" th:text="${l.quantiteLivree}">0</td>
+                            <td class="text-end" th:text="${l.quantiteRecue}">0</td>
+                            <td class="text-end fw-semibold" th:text="${l.quantiteAcceptee}">0</td>
+                            <td class="text-end" th:text="${l.quantiteRefusee}">0</td>
+                            <td class="text-end" th:text="${l.quantiteSurplus}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="carte">
+                <h2>Historique</h2>
+                <ul class="list-unstyled chrono mb-0">
+                    <li th:each="h : ${historiques}">
+                        <div class="petit d-flex justify-content-between">
+                            <strong th:text="${h.action}">Action</strong>
+                            <span class="texte-doux" th:text="${h.dateAction}">Date</span>
+                        </div>
+                        <div class="petit texte-doux" th:text="${h.utilisateur}">Auteur</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="carte">
+                <h2>Validation</h2>
+                <p class="petit texte-doux">
+                    La validation alimente le stock disponible des quantites acceptees, une seule fois.
+                    Les surplus partent en quarantaine et les reliquats sont calcules automatiquement.
+                </p>
+                <form th:if="${reception.statut.name() == 'BROUILLON'}"
+                      th:action="@{'/receptions/' + ${reception.id} + '/valider'}" method="post">
+                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                        Valider la reception
+                    </button>
+                </form>
+                <div class="alert alert-success petit mb-0" th:if="${reception.statut.name() == 'VALIDEE'}">
+                    Reception validee le <span th:text="${reception.dateValidation}">date</span>. Stock applique.
+                </div>
+            </div>
+            <div class="carte" th:if="${not #lists.isEmpty(surplusLignes)}">
+                <h2>Surplus a traiter</h2>
+                <p class="petit texte-doux">Voir la page <a th:href="@{/ecarts}">Ecarts</a> pour la double validation.</p>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

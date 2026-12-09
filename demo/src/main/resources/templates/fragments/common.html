@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' | Gestion des achats'">Gestion des achats</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/css/achat.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark navbar-achat">
+    <div class="container-fluid px-3">
+        <a class="navbar-brand fw-semibold" th:href="@{/tableau-de-bord}">Achat</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuAchat">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuAchat">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/tableau-de-bord}">Tableau de bord</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/demandes}">Demandes</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ACHETEUR','ADMIN')">
+                    <a class="nav-link" th:href="@{/consultations}">Consultations</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/approbations}">Approbations</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/commandes}">Commandes</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/receptions}">Receptions</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/ecarts}">Ecarts</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/factures}">Factures</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/paiements}">Paiements</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/stock}">Stock</a></li>
+                <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Administration</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/utilisateurs}">Utilisateurs et roles</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/referentiels}">Referentiels</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/parametres}">Parametres</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/audit}">Journal d'audit</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-3" th:if="${utilisateurCourant != null}">
+                <div class="text-white-50 petit text-end">
+                    <div class="fw-semibold text-white" th:text="${utilisateurCourant.nomComplet}">Utilisateur</div>
+                    <div th:text="${utilisateurCourant.libelleRoles}">Role</div>
+                </div>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button class="btn btn-sm btn-outline-light" type="submit">Deconnexion</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="alertes">
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${succes}">
+        <span th:text="${succes}">Action effectuee</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${erreur}">
+        <span th:text="${erreur}">Erreur</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<footer th:fragment="pied" class="container-fluid text-center texte-doux petit py-3 noprint">
+    Application de gestion des achats - devise de reference : Ariary (Ar)
+</footer>
+
+</body>
+</html>

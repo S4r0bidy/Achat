@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Demande')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="entete-document mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${demande.reference}">DA-2026-0001</h1>
+            <p class="texte-doux mb-0" th:text="${demande.besoin}">Besoin</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-secondary badge-statut fs-6" th:text="${demande.statut.libelle}">Statut</span>
+            <div class="petit texte-doux mt-1"
+                 th:text="'Creee le ' + ${demande.dateCreation} + ' par ' + ${demande.demandeur.nomComplet}">Creation</div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="carte">
+                <h2>Informations</h2>
+                <div class="row g-2 petit">
+                    <div class="col-md-4"><span class="texte-doux">Service</span><br>
+                        <strong th:text="${demande.service.libelle}">Service</strong></div>
+                    <div class="col-md-4"><span class="texte-doux">Centre de cout</span><br>
+                        <strong th:text="${demande.service.centreCout}">CC</strong></div>
+                    <div class="col-md-4"><span class="texte-doux">Priorite</span><br>
+                        <strong th:text="${demande.priorite.libelle}">Priorite</strong></div>
+                    <div class="col-md-4"><span class="texte-doux">Date souhaitee</span><br>
+                        <strong th:text="${demande.dateSouhaitee}">Date</strong></div>
+                    <div class="col-md-4"><span class="texte-doux">Soumission</span><br>
+                        <strong th:text="${demande.dateSoumission != null ? demande.dateSoumission : 'Non soumise'}">-</strong></div>
+                    <div class="col-md-4"><span class="texte-doux">Montant estime</span><br>
+                        <strong class="montant"
+                                th:text="${#numbers.formatDecimal(demande.montantEstime,1,'POINT',0,'COMMA')} + ' Ar'">0</strong></div>
+                </div>
+                <div class="mt-3 petit" th:if="${demande.justification}">
+                    <span class="texte-doux">Justification</span>
+                    <p class="mb-0" th:text="${demande.justification}">Justification</p>
+                </div>
+                <div class="alert alert-danger mt-3 mb-0 petit" th:if="${demande.motifRejet}">
+                    Motif de rejet : <span th:text="${demande.motifRejet}">motif</span>
+                </div>
+            </div>
+
+            <div class="carte">
+                <h2>Lignes et analyse de stock</h2>
+                <div class="table-responsive">
+                    <table class="table table-achat align-middle">
+                        <thead>
+                        <tr>
+                            <th>Article</th><th class="text-end">Quantite</th><th class="text-end">Prix estime</th>
+                            <th class="text-end">Couverte par stock</th><th class="text-end">A acheter</th><th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${demande.lignes}">
+                            <td>
+                                <div th:text="${l.article.designation}">Article</div>
+                                <div class="petit texte-doux" th:text="${l.description}">Description</div>
+                            </td>
+                            <td class="text-end" th:text="${l.quantite} + ' ' + ${l.unite != null ? l.unite.code : ''}">1</td>
+                            <td class="text-end montant"
+                                th:text="${#numbers.formatDecimal(l.prixEstime,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end" th:text="${l.quantiteSatisfaiteStock}">0</td>
+                            <td class="text-end fw-semibold" th:text="${l.quantiteAAcheter}">0</td>
+                            <td class="text-end">
+                                <form th:if="${demande.statut.name() == 'BROUILLON'}"
+                                      th:action="@{'/demandes/' + ${demande.id} + '/lignes/' + ${l.id} + '/supprimer'}"
+                                      method="post" class="m-0">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between petit border-top pt-2">
+                    <span class="texte-doux">Montant restant a acheter</span>
+                    <strong class="montant"
+                            th:text="${#numbers.formatDecimal(montantAchat,1,'POINT',0,'COMMA')} + ' Ar'">0</strong>
+                </div>
+                <p class="petit texte-doux mt-2 mb-0" th:if="${demande.statut.name() == 'CLOTUREE'}">
+                    Le besoin a ete integralement couvert par le stock disponible : la demande est cloturee.
+                </p>
+
+                <form th:if="${demande.statut.name() == 'BROUILLON'}"
+                      th:action="@{'/demandes/' + ${demande.id} + '/lignes'}" method="post"
+                      th:object="${ligneForm}" class="row g-2 align-items-end mt-3">
+                    <div class="col-md-5">
+                        <label class="form-label petit">Ajouter une ligne</label>
+                        <select class="form-select form-select-sm" th:field="*{articleId}">
+                            <option value="">Choisir un article...</option>
+                            <option th:each="a : ${articles}" th:value="${a.id}"
+                                    th:text="${a.code} + ' - ' + ${a.designation}">Article</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label petit">Quantite</label>
+                        <input class="form-control form-control-sm" type="number" step="0.01" min="0"
+                               th:field="*{quantite}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label petit">Prix estime</label>
+                        <input class="form-control form-control-sm" type="number" step="0.01" min="0"
+                               th:field="*{prixEstime}">
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-sm btn-outline-secondary w-100" type="submit">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="carte" th:if="${consultation != null}">
+                <h2>Consultation et offres</h2>
+                <p class="petit mb-2">
+                    Consultation <a th:href="@{'/consultations/' + ${consultation.id}}"
+                                    th:text="${consultation.reference}">CONS</a>
+                    <span class="badge bg-secondary badge-statut" th:text="${consultation.statut.libelle}">Statut</span>
+                    <span class="texte-doux" th:text="' - ' + ${consultation.nombreFournisseurs} + ' fournisseur(s) sollicite(s)'"></span>
+                </p>
+                <div class="table-responsive" th:if="${not #lists.isEmpty(offres)}">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead>
+                        <tr><th>Fournisseur</th><th class="text-end">Montant TTC</th><th class="text-end">Delai livraison</th>
+                            <th class="text-end">Delai paiement</th><th class="text-end">Score</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${offres}">
+                            <td th:text="${o.fournisseur.nom}">Fournisseur</td>
+                            <td class="text-end montant"
+                                th:text="${#numbers.formatDecimal(o.montantTtc,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end" th:text="${o.delaiLivraisonJours} + ' j'">0</td>
+                            <td class="text-end" th:text="${o.delaiPaiementJours} + ' j'">0</td>
+                            <td class="text-end" th:text="${o.score}">0</td>
+                            <td><span class="badge bg-secondary badge-statut" th:text="${o.statut.libelle}">Statut</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="petit texte-doux mb-0" th:if="${#lists.isEmpty(offres)}">Aucune offre enregistree.</p>
+            </div>
+
+            <div class="carte">
+                <h2>Historique</h2>
+                <ul class="list-unstyled chrono mb-0">
+                    <li th:each="h : ${historiques}">
+                        <div class="d-flex justify-content-between petit">
+                            <strong th:text="${h.action}">Action</strong>
+                            <span class="texte-doux" th:text="${h.dateAction}">Date</span>
+                        </div>
+                        <div class="petit texte-doux">
+                            <span th:text="${h.utilisateur}">Auteur</span>
+                            <span th:if="${h.nouvelEtat}" th:text="' - etat : ' + ${h.nouvelEtat}"></span>
+                            <span th:if="${h.motif}" th:text="' - ' + ${h.motif}"></span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="carte">
+                <h2>Actions</h2>
+
+                <form th:if="${demande.statut.name() == 'BROUILLON'}"
+                      th:action="@{'/demandes/' + ${demande.id} + '/soumettre'}" method="post" class="mb-2"
+                      sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN','MAGASINIER')">
+                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                        Soumettre et analyser le stock
+                    </button>
+                </form>
+
+                <a th:if="${demande.statut.name() == 'VALIDEE_FINANCE' and consultation == null}"
+                   class="btn btn-outline-secondary w-100 mb-2" th:href="@{'/consultations/nouvelle/' + ${demande.id}}"
+                   sec:authorize="hasAnyRole('ACHETEUR','ADMIN')">Creer la consultation</a>
+
+                <a th:if="${commandeExistante != null}" class="btn btn-outline-secondary w-100 mb-2"
+                   th:href="@{'/commandes/' + ${commandeExistante.id}}"
+                   th:text="'Ouvrir le bon de commande ' + ${commandeExistante.reference}">Commande</a>
+
+                <form th:if="${demande.statut.name() == 'APPROUVEE' and commandeExistante == null}"
+                      th:action="@{'/demandes/' + ${demande.id} + '/commander'}" method="post" class="mb-2"
+                      sec:authorize="hasRole('ACHETEUR')">
+                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                        Creer le bon de commande
+                    </button>
+                </form>
+
+                <form th:if="${demande.statut.name() != 'ANNULEE' and demande.statut.name() != 'CLOTUREE' and demande.statut.name() != 'COMMANDEE'}"
+                      th:action="@{'/demandes/' + ${demande.id} + '/annuler'}" method="post"
+                      sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN')">
+                    <label class="form-label petit texte-doux">Annuler la demande</label>
+                    <input class="form-control form-control-sm mb-1" name="motif" required maxlength="500"
+                           placeholder="Motif obligatoire">
+                    <button class="btn btn-sm btn-outline-danger w-100" type="submit">Annuler</button>
+                </form>
+            </div>
+
+            <div class="carte" sec:authorize="hasAnyRole('FINANCE','ADMIN')"
+                 th:if="${demande.statut.name() == 'EN_VALIDATION_FINANCIERE' or demande.statut.name() == 'OFFRE_SELECTIONNEE'}">
+                <h2>Decision Finance</h2>
+                <p class="petit texte-doux">
+                    <span th:if="${demande.statut.name() == 'EN_VALIDATION_FINANCIERE'}">Controle budgetaire initial.</span>
+                    <span th:if="${demande.statut.name() == 'OFFRE_SELECTIONNEE'}">Revalidation de l'offre retenue.</span>
+                </p>
+                <form th:action="@{'/finance/' + ${demande.id} + '/decision'}" method="post">
+                    <textarea class="form-control form-control-sm mb-2" name="motif" rows="2"
+                              placeholder="Motif (obligatoire en cas de refus)"></textarea>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-success flex-fill" name="decision" value="ACCEPTEE" type="submit">Accepter</button>
+                        <button class="btn btn-sm btn-outline-danger flex-fill" name="decision" value="REFUSEE" type="submit">Refuser</button>
+                    </div>
+                </form>
+                <div class="table-responsive mt-3" th:if="${not #lists.isEmpty(validationsFinance)}">
+                    <table class="table table-sm table-achat mb-0">
+                        <thead><tr><th>Type</th><th>Decision</th><th>Auteur</th></tr></thead>
+                        <tbody>
+                        <tr th:each="v : ${validationsFinance}">
+                            <td th:text="${v.type.libelle}">Type</td>
+                            <td th:text="${v.decision.libelle}">Decision</td>
+                            <td th:text="${v.auteur.nomComplet}">Auteur</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="carte" th:if="${not #lists.isEmpty(etapes)}">
+                <h2>Circuit d'approbation</h2>
+                <ul class="list-unstyled mb-0">
+                    <li th:each="a : ${etapes}" class="border-bottom py-2 petit">
+                        <div class="d-flex justify-content-between">
+                            <strong th:text="'Niveau ' + ${a.libelleNiveau}">N1</strong>
+                            <span class="badge bg-secondary badge-statut" th:text="${a.statut.libelle}">Statut</span>
+                        </div>
+                        <div class="texte-doux"
+                             th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</div>
+                        <div class="texte-doux" th:if="${a.approbateur != null}"
+                             th:text="${a.approbateur.nomComplet} + ' - ' + ${a.dateDecision}">Approbateur</div>
+                        <div class="texte-doux" th:if="${a.motif}" th:text="'Motif : ' + ${a.motif}"></div>
+                        <form th:if="${a.statut.name() == 'EN_ATTENTE'}"
+                              th:action="@{'/approbations/' + ${a.id} + '/decision'}" method="post" class="mt-1"
+                              sec:authorize="hasAnyRole('APPROBATEUR_N1','APPROBATEUR_N2','APPROBATEUR_N3')">
+                            <input class="form-control form-control-sm mb-1" name="motif" placeholder="Motif / commentaire">
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-success flex-fill" name="decision" value="ACCEPTEE" type="submit">Approuver</button>
+                                <button class="btn btn-sm btn-outline-danger flex-fill" name="decision" value="REFUSEE" type="submit">Rejeter</button>
+                            </div>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="carte">
+                <h2>Cadre du circuit</h2>
+                <ul class="petit texte-doux mb-0 ps-3">
+                    <li>Circuit simplifie sous 200 000 Ar (parametrable).</li>
+                    <li>Validation Finance obligatoire au-dessus du seuil.</li>
+                    <li>Approbation N1 jusqu'a 1 000 000 Ar, N2 jusqu'a 5 000 000 Ar, N3 au-dela.</li>
+                    <li>Le createur de la demande ne peut jamais l'approuver.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Factures')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Factures fournisseurs</h1>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/commandes}">Choisir une commande pour saisir</a>
+    </div>
+
+    <div class="alert alert-warning" th:if="${not #lists.isEmpty(enRetard)}">
+        <span th:text="${#lists.size(enRetard)}">0</span> facture(s) validee(s) depassent leur echeance de paiement.
+    </div>
+
+    <div class="carte p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-achat align-middle mb-0">
+                <thead>
+                <tr><th>Reference</th><th>Fournisseur</th><th>N. facture</th><th>Commande</th>
+                    <th>Echeance</th><th class="text-end">TTC</th><th>Statut</th><th>Paiement</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${factures}">
+                    <td><a th:href="@{'/factures/' + ${f.id}}" th:text="${f.reference}">FAC</a></td>
+                    <td th:text="${f.fournisseur.nom}">Fournisseur</td>
+                    <td th:text="${f.numeroFournisseur}">N</td>
+                    <td th:text="${f.bonCommande != null ? f.bonCommande.reference : '-'}">BC</td>
+                    <td th:text="${f.dateEcheance}">Echeance</td>
+                    <td class="text-end montant"
+                        th:text="${#numbers.formatDecimal(f.montantTtc,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
+                    <td><span class="badge bg-secondary badge-statut" th:text="${f.statut.libelle}">Statut</span></td>
+                    <td class="petit" th:text="${factureService.statutPaiement(f)}">A PAYER</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/factures/' + ${f.id}}">Ouvrir</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(factures)}"><td colspan="9" class="texte-doux">Aucune facture.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Nouvelle consultation')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Consultation pour <span th:text="${demande.reference}">DA</span></h1>
+
+    <div class="carte">
+        <p class="petit texte-doux mb-2" th:text="${demande.besoin}">Besoin</p>
+        <table class="table table-sm table-achat">
+            <thead><tr><th>Article</th><th class="text-end">Quantite a acheter</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${demande.lignes}">
+                <td th:text="${l.article.designation}">Article</td>
+                <td class="text-end" th:text="${l.quantiteAAcheter}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:action="@{/consultations}" method="post">
+        <input type="hidden" name="demandeId" th:value="${demande.id}">
+        <div class="carte">
+            <h2>Fournisseurs sollicites</h2>
+            <p class="petit texte-doux">
+                Au moins <span th:text="${minimum}">3</span> fournisseurs sont requis. Une exception est possible
+                uniquement avec une justification obligatoire, historisee.
+            </p>
+            <div class="row g-2">
+                <div class="col-md-6" th:each="f : ${tousFournisseurs}">
+                    <div class="form-check border rounded px-4 py-2">
+                        <input class="form-check-input" type="checkbox" name="fournisseurIds"
+                               th:id="'f' + ${f.id}" th:value="${f.id}">
+                        <label class="form-check-label" th:for="'f' + ${f.id}">
+                            <strong th:text="${f.nom}">Fournisseur</strong>
+                            <span class="petit texte-doux"
+                                  th:text="' - ' + ${f.code} + ' - delai paiement ' + ${f.delaiPaiementJours} + ' j'"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3">
+                <label class="form-label" for="justificationException">Justification d'exception (si moins de 3 fournisseurs)</label>
+                <textarea class="form-control" id="justificationException" name="justificationException" rows="2"
+                          maxlength="800"></textarea>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn" style="background-color:#1f6f4a;color:#fff" type="submit">Creer la consultation</button>
+            <a class="btn btn-outline-secondary" th:href="@{'/demandes/' + ${demande.id}}">Retour a la demande</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

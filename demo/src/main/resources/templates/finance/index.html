@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Finance')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Controle financier</h1>
+
+    <div class="carte">
+        <h2>Demandes a valider</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead>
+                <tr><th>Reference</th><th>Besoin</th><th>Service</th><th class="text-end">Montant a acheter</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${aControler}">
+                    <td th:text="${d.reference}">DA</td>
+                    <td th:text="${d.besoin}">Besoin</td>
+                    <td th:text="${d.service.libelle}">Service</td>
+                    <td class="text-end montant"
+                        th:text="${#numbers.formatDecimal(d.montantEstime,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/demandes/' + ${d.id}}">Controler</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(aControler)}"><td colspan="5" class="texte-doux">Aucune demande en attente.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="carte">
+        <h2>Offres retenues a revalider</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Reference</th><th>Besoin</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${aRevalider}">
+                    <td th:text="${d.reference}">DA</td>
+                    <td th:text="${d.besoin}">Besoin</td>
+                    <td th:text="${d.statut.libelle}">Statut</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/demandes/' + ${d.id}}">Revalider</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(aRevalider)}"><td colspan="4" class="texte-doux">Aucune revalidation en attente.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="petit texte-doux mt-2 mb-0">Seuil du circuit simplifie en vigueur : 
+            <strong th:text="${#numbers.formatDecimal(seuil,1,'POINT',0,'COMMA')} + ' Ar'">200000</strong>
+        </p>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

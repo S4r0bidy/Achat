@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Pro-forma')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Nouvelle pro-forma - <span th:text="${consultation.reference}">CONS</span></h1>
+
+    <form th:action="@{'/consultations/' + ${consultation.id} + '/proforma'}" th:object="${form}" method="post">
+        <div class="carte">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Fournisseur</label>
+                    <select class="form-select" th:field="*{fournisseurId}" required>
+                        <option th:each="f : ${consultation.fournisseursSollicites}" th:value="${f.id}"
+                                th:text="${f.nom}">Fournisseur</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Delai livraison (jours)</label>
+                    <input class="form-control" type="number" min="0" th:field="*{delaiLivraisonJours}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Delai paiement (jours)</label>
+                    <input class="form-control" type="number" min="0" th:field="*{delaiPaiementJours}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Validite de l'offre</label>
+                    <input class="form-control" type="date" th:field="*{dateValidite}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Conditions</label>
+                    <input class="form-control" maxlength="600" th:field="*{conditions}">
+                </div>
+            </div>
+        </div>
+
+        <div class="carte">
+            <h2>Lignes de l'offre</h2>
+            <div class="table-responsive">
+                <table class="table table-achat align-middle">
+                    <thead>
+                    <tr><th>Article</th><th class="text-end">Quantite (max a acheter)</th>
+                        <th class="text-end">Prix unitaire HT</th><th class="text-end">TVA %</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ligne, st : *{lignes}">
+                        <td>
+                            <span th:text="*{lignes[__${st.index}__].designation}">Article</span>
+                            <input type="hidden" th:field="*{lignes[__${st.index}__].ligneDemandeId}">
+                        </td>
+                        <td><input class="form-control form-control-sm text-end" type="number" step="0.01" min="0"
+                                   th:field="*{lignes[__${st.index}__].quantite}"></td>
+                        <td><input class="form-control form-control-sm text-end" type="number" step="0.01" min="0"
+                                   th:field="*{lignes[__${st.index}__].prixUnitaire}"></td>
+                        <td><input class="form-control form-control-sm text-end" type="number" step="0.01" min="0"
+                                   th:field="*{lignes[__${st.index}__].tauxTva}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button class="btn" style="background-color:#1f6f4a;color:#fff" type="submit">Enregistrer l'offre</button>
+            <a class="btn btn-outline-secondary" th:href="@{'/consultations/' + ${consultation.id}}">Retour</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

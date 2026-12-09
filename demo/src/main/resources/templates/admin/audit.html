@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Journal d\'audit')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Tracabilite</h1>
+
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="carte">
+                <h2>Historique metier</h2>
+                <div class="table-responsive" style="max-height: 620px; overflow-y:auto">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead><tr><th>Date</th><th>Document</th><th>Action</th><th>Etats</th><th>Auteur</th></tr></thead>
+                        <tbody>
+                        <tr th:each="h : ${historiques}">
+                            <td class="petit" th:text="${h.dateAction}">Date</td>
+                            <td class="petit" th:text="${h.referenceDocument}">REF</td>
+                            <td th:text="${h.action}">Action</td>
+                            <td class="petit texte-doux"
+                                th:text="(${h.ancienEtat} != null ? ${h.ancienEtat} + ' -> ' : '') + (${h.nouvelEtat} != null ? ${h.nouvelEtat} : '')">Etat</td>
+                            <td class="petit" th:text="${h.utilisateur}">Auteur</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="carte">
+                <h2>Journal d'audit</h2>
+                <div class="table-responsive" style="max-height: 620px; overflow-y:auto">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Cible</th><th>Details</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${audits}">
+                            <td class="petit" th:text="${a.dateAction}">Date</td>
+                            <td class="petit" th:text="${a.utilisateur}">Utilisateur</td>
+                            <td th:text="${a.action}">Action</td>
+                            <td class="petit" th:text="${a.cible}">Cible</td>
+                            <td class="petit texte-doux" th:text="${a.details}">Details</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(audits)}"><td colspan="5" class="texte-doux">Aucune entree.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

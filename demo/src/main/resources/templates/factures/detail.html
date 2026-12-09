@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Facture')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="entete-document mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${facture.reference}">FAC</h1>
+            <p class="texte-doux mb-0">
+                <span th:text="${facture.fournisseur.nom}">Fournisseur</span> - facture n.
+                <span th:text="${facture.numeroFournisseur}">N</span>
+                <span th:if="${facture.bonCommande != null}">
+                    - commande <a th:href="@{'/commandes/' + ${facture.bonCommande.id}}"
+                                  th:text="${facture.bonCommande.reference}">BC</a>
+                </span>
+            </p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-secondary badge-statut fs-6" th:text="${facture.statut.libelle}">Statut</span>
+            <div class="petit mt-1">Paiement : <strong th:text="${statutPaiement}">A PAYER</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="carte">
+                <h2>Lignes</h2>
+                <table class="table table-achat align-middle mb-0">
+                    <thead><tr><th>Designation</th><th class="text-end">Quantite</th><th class="text-end">PU HT</th>
+                        <th class="text-end">TVA %</th><th class="text-end">Montant HT</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${facture.lignes}">
+                        <td th:text="${l.designation}">Article</td>
+                        <td class="text-end" th:text="${l.quantite}">0</td>
+                        <td class="text-end montant" th:text="${#numbers.formatDecimal(l.prixUnitaire,1,'POINT',0,'COMMA')}">0</td>
+                        <td class="text-end" th:text="${l.tauxTva}">0</td>
+                        <td class="text-end montant" th:text="${#numbers.formatDecimal(l.montantHt,1,'POINT',0,'COMMA')}">0</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr><th colspan="4" class="text-end">Total HT</th>
+                        <th class="text-end montant" th:text="${#numbers.formatDecimal(facture.montantHt,1,'POINT',0,'COMMA')}">0</th></tr>
+                    <tr><th colspan="4" class="text-end">TVA</th>
+                        <th class="text-end montant" th:text="${#numbers.formatDecimal(facture.montantTva,1,'POINT',0,'COMMA')}">0</th></tr>
+                    <tr><th colspan="4" class="text-end">Total TTC</th>
+                        <th class="text-end montant" th:text="${#numbers.formatDecimal(facture.montantTtc,1,'POINT',0,'COMMA')} + ' Ar'">0</th></tr>
+                    <tr><th colspan="4" class="text-end">Paye</th>
+                        <th class="text-end montant" th:text="${#numbers.formatDecimal(montantPaye,1,'POINT',0,'COMMA')} + ' Ar'">0</th></tr>
+                    <tr><th colspan="4" class="text-end">Reste du</th>
+                        <th class="text-end montant" th:text="${#numbers.formatDecimal(resteDu,1,'POINT',0,'COMMA')} + ' Ar'">0</th></tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="carte">
+                <h2>Rapprochement a trois pieces</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead><tr><th>Date</th><th>Conforme</th><th class="text-end">Ecart quantite</th>
+                            <th class="text-end">Ecart prix %</th><th>Detail</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${rapprochements}">
+                            <td class="petit" th:text="${r.dateControle}">Date</td>
+                            <td><span class="badge" th:classappend="${r.conforme} ? 'bg-success' : 'bg-danger'"
+                                      th:text="${r.conforme ? 'Conforme' : 'Ecart'}">Statut</span></td>
+                            <td class="text-end" th:text="${r.ecartQuantite}">0</td>
+                            <td class="text-end" th:text="${r.ecartPrix}">0</td>
+                            <td class="petit" th:text="${r.message}">Message</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-danger mt-2 mb-0 petit" th:if="${facture.motifBlocage != null}">
+                    <strong>Blocage :</strong> <span th:text="${facture.motifBlocage}">motif</span>
+                </div>
+            </div>
+
+            <div class="carte">
+                <h2>Historique</h2>
+                <ul class="list-unstyled chrono mb-0">
+                    <li th:each="h : ${historiques}">
+                        <div class="petit d-flex justify-content-between">
+                            <strong th:text="${h.action}">Action</strong>
+                            <span class="texte-doux" th:text="${h.dateAction}">Date</span>
+                        </div>
+                        <div class="petit texte-doux" th:text="${h.utilisateur} + (${h.motif} != null ? ' - ' + ${h.motif} : '')"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="carte" sec:authorize="hasAnyRole('FINANCE','ADMIN')">
+                <h2>Decisions Finance</h2>
+                <form th:if="${facture.statut.name() == 'BLOQUEE'}"
+                      th:action="@{'/factures/' + ${facture.id} + '/recontroler'}" method="post" class="mb-2">
+                    <button class="btn btn-outline-secondary w-100" type="submit">Recontroler le rapprochement</button>
+                </form>
+                <form th:if="${facture.statut.name() == 'BLOQUEE'}"
+                      th:action="@{'/factures/' + ${facture.id} + '/debloquer'}" method="post">
+                    <label class="form-label petit">Exception Finance motivee (autorise la comptabilisation et le paiement)</label>
+                    <textarea class="form-control form-control-sm mb-1" name="motif" rows="2" required></textarea>
+                    <button class="btn btn-sm btn-outline-danger w-100" type="submit">Debloquer par exception</button>
+                </form>
+                <p class="petit texte-doux mb-0" th:if="${facture.statut.name() == 'VALIDEE'}">
+                    Facture validee : elle est eligible au paiement.
+                </p>
+            </div>
+
+            <div class="carte" sec:authorize="hasAnyRole('FINANCE','ADMIN')">
+                <h2>Affecter un paiement</h2>
+                <p class="petit texte-doux" th:if="${facture.statut.name() != 'VALIDEE'}">
+                    Seule une facture validee et non bloquee peut recevoir un paiement.
+                </p>
+                <form th:if="${facture.statut.name() == 'VALIDEE' and statutPaiement != 'SOLDEE'}"
+                      th:action="@{/paiements}" method="get" class="mb-2">
+                    <button class="btn btn-sm btn-outline-secondary w-100" type="submit">
+                        Creer un nouveau paiement
+                    </button>
+                </form>
+                <a class="btn btn-sm btn-outline-secondary w-100" th:href="@{/paiements}">Liste des paiements</a>
+            </div>
+
+            <div class="carte">
+                <h2>Regles appliquees</h2>
+                <ul class="petit texte-doux mb-0 ps-3">
+                    <li>Quantite facturee comparee aux quantites acceptees.</li>
+                    <li>Prix compare aux prix convenus, selon la tolerance configurable.</li>
+                    <li>Tout depassement de tolerance bloque la facture.</li>
+                    <li>Une facture bloquee ne peut pas etre payee.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

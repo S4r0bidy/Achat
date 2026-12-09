@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Bon de commande ' + ${commande.reference}">Bon de commande</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/css/achat.css}">
+</head>
+<body class="bg-white">
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h1 class="h4 mb-0">Bon de commande</h1>
+            <div class="texte-doux" th:text="${commande.reference}">BC</div>
+        </div>
+        <div class="text-end petit">
+            <div>Date d'emission : <span th:text="${commande.dateEmission}">-</span></div>
+            <div>Version : <span th:text="${commande.version}">1</span></div>
+            <div>Demande : <span th:text="${commande.demande.reference}">DA</span></div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-6">
+            <div class="petit texte-doux">Fournisseur</div>
+            <strong th:text="${commande.fournisseur.nom}">Fournisseur</strong>
+            <div class="petit" th:text="${commande.fournisseur.adresse}">Adresse</div>
+            <div class="petit" th:text="${commande.fournisseur.telephone}">Tel</div>
+            <div class="petit" th:text="${commande.fournisseur.email}">Email</div>
+        </div>
+        <div class="col-6 text-end">
+            <div class="petit texte-doux">Livraison attendue</div>
+            <strong th:text="${commande.delaiLivraisonJours} + ' jours'">0 jours</strong>
+            <div class="petit texte-doux mt-2">Paiement</div>
+            <strong th:text="${commande.delaiPaiementJours} + ' jours'">30 jours</strong>
+        </div>
+    </div>
+
+    <table class="table table-achat">
+        <thead>
+        <tr><th>Designation</th><th class="text-end">Quantite</th><th class="text-end">PU HT</th>
+            <th class="text-end">TVA %</th><th class="text-end">Montant HT</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${commande.lignes}">
+            <td th:text="${l.designation}">Article</td>
+            <td class="text-end" th:text="${l.quantite}">0</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(l.prixUnitaire,1,'POINT',0,'COMMA')}">0</td>
+            <td class="text-end" th:text="${l.tauxTva}">0</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(l.montantHt,1,'POINT',0,'COMMA')}">0</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr><th colspan="4" class="text-end">Total HT</th>
+            <th class="text-end" th:text="${#numbers.formatDecimal(commande.montantHt,1,'POINT',0,'COMMA')}">0</th></tr>
+        <tr><th colspan="4" class="text-end">TVA</th>
+            <th class="text-end" th:text="${#numbers.formatDecimal(commande.montantTva,1,'POINT',0,'COMMA')}">0</th></tr>
+        <tr><th colspan="4" class="text-end">Total TTC (Ar)</th>
+            <th class="text-end" th:text="${#numbers.formatDecimal(commande.montantTtc,1,'POINT',0,'COMMA')}">0</th></tr>
+        </tfoot>
+    </table>
+
+    <p class="petit texte-doux" th:if="${commande.observations}" th:text="'Conditions : ' + ${commande.observations}"></p>
+
+    <div class="row mt-5 petit">
+        <div class="col-6">Le fournisseur<br><br><br>Signature et cachet</div>
+        <div class="col-6 text-end">L'acheteur<br><br><br>Signature et cachet</div>
+    </div>
+
+    <div class="mt-4 noprint">
+        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{'/commandes/' + ${commande.id}}">Retour</a>
+    </div>
+</main>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

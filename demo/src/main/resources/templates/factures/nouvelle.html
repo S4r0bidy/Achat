@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Nouvelle facture')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Saisie de facture - commande <span th:text="${commande.reference}">BC</span></h1>
+
+    <form th:action="@{/factures}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{commandeId}">
+        <div class="carte">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Fournisseur</label>
+                    <input class="form-control" th:value="${commande.fournisseur.nom}" disabled>
+                    <input type="hidden" th:field="*{fournisseurId}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Numero de facture fournisseur *</label>
+                    <input class="form-control" th:field="*{numeroFournisseur}" required maxlength="60">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Date de facture</label>
+                    <input class="form-control" type="date" th:field="*{dateFacture}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Echeance</label>
+                    <input class="form-control" type="date" th:field="*{dateEcheance}">
+                </div>
+            </div>
+            <p class="petit texte-doux mt-2 mb-0">
+                Le couple fournisseur + numero de facture est controle pour empecher les doublons.
+            </p>
+        </div>
+
+        <div class="carte">
+            <h2>Lignes facturees</h2>
+            <div class="table-responsive">
+                <table class="table table-achat align-middle">
+                    <thead>
+                    <tr><th>Designation</th><th class="text-end">Acceptee non facturee</th>
+                        <th>Quantite facturee</th><th>PU HT</th><th>TVA %</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ligne, st : *{lignes}">
+                        <td>
+                            <div th:text="*{lignes[__${st.index}__].designation}">Article</div>
+                            <input type="hidden" th:field="*{lignes[__${st.index}__].ligneCommandeId}">
+                        </td>
+                        <td class="text-end" th:text="${commande.lignes[__${st.index}__].quantiteRecue}"
+                            th:with="ignore=null"></td>
+                        <td><input class="form-control form-control-sm" type="number" step="0.01" min="0"
+                                   th:field="*{lignes[__${st.index}__].quantite}"></td>
+                        <td><input class="form-control form-control-sm" type="number" step="0.01" min="0"
+                                   th:field="*{lignes[__${st.index}__].prixUnitaire}"></td>
+                        <td><input class="form-control form-control-sm" type="number" step="0.01" min="0"
+                                   th:field="*{lignes[__${st.index}__].tauxTva}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="petit texte-doux mb-0">
+                Le rapprochement compare la quantite acceptee en reception et le prix du bon de commande.
+                Tout ecart depassant la tolerance bloque la facture.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button class="btn" style="background-color:#1f6f4a;color:#fff" type="submit">
+                Enregistrer et rapprocher
+            </button>
+            <a class="btn btn-outline-secondary" th:href="@{'/commandes/' + ${commande.id}}">Retour</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Approbations')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Approbations</h1>
+
+    <div class="carte">
+        <h2>Decisions qui me sont attribuees</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead>
+                <tr><th>Document</th><th>Niveau</th><th class="text-end">Montant de reference</th>
+                    <th>Depuis le</th><th>Decision</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${mesEtapes}">
+                    <td><a th:href="@{'/demandes/' + ${a.documentId}}" th:text="${a.referenceDocument}">DA</a></td>
+                    <td th:text="${a.libelleNiveau}">N1</td>
+                    <td class="text-end montant"
+                        th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
+                    <td class="petit texte-doux" th:text="${a.dateCreation}">Date</td>
+                    <td>
+                        <form th:action="@{'/approbations/' + ${a.id} + '/decision'}" method="post" class="d-flex gap-1">
+                            <input class="form-control form-control-sm" name="motif" placeholder="Motif / commentaire">
+                            <button class="btn btn-sm btn-success" name="decision" value="ACCEPTEE" type="submit">Approuver</button>
+                            <button class="btn btn-sm btn-outline-danger" name="decision" value="REFUSEE" type="submit">Rejeter</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(mesEtapes)}">
+                    <td colspan="5" class="texte-doux">Aucune decision ne vous est attribuee.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="carte" sec:authorize="hasAnyRole('FINANCE','ACHETEUR','ADMIN','DEMANDEUR','MAGASINIER')">
+        <h2>Toutes les approbations en attente</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Document</th><th>Niveau</th><th class="text-end">Montant</th><th>Depuis le</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${toutes}">
+                    <td><a th:href="@{'/demandes/' + ${a.documentId}}" th:text="${a.referenceDocument}">DA</a></td>
+                    <td th:text="${a.libelleNiveau}">N1</td>
+                    <td class="text-end montant"
+                        th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
+                    <td class="petit texte-doux" th:text="${a.dateCreation}">Date</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(toutes)}"><td colspan="4" class="texte-doux">Aucune approbation en attente.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

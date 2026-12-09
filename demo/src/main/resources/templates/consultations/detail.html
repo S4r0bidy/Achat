@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Consultation')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="entete-document mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${consultation.reference}">CONS</h1>
+            <p class="texte-doux mb-0">
+                Demande <a th:href="@{'/demandes/' + ${consultation.demande.id}}"
+                           th:text="${consultation.demande.reference}">DA</a>
+                - <span th:text="${consultation.demande.besoin}">Besoin</span>
+            </p>
+        </div>
+        <span class="badge bg-secondary badge-statut fs-6" th:text="${consultation.statut.libelle}">Statut</span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="carte">
+                <h2>Comparatif des offres</h2>
+                <p class="petit texte-doux">
+                    Score sur 100 : prix le plus bas, delai de livraison le plus court et delai de paiement le plus long.
+                    La ponderation est renforcee selon la priorite (<span th:text="${consultation.demande.priorite.libelle}">priorite</span>)
+                    et provient des parametres.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-achat align-middle">
+                        <thead>
+                        <tr><th>Fournisseur</th><th class="text-end">Montant HT</th><th class="text-end">TVA</th>
+                            <th class="text-end">TTC</th><th class="text-end">Livraison</th><th class="text-end">Paiement</th>
+                            <th class="text-end">Score</th><th>Statut</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${offres}" th:classappend="${o.retenue} ? 'table-success' : ''">
+                            <td th:text="${o.fournisseur.nom}">Fournisseur</td>
+                            <td class="text-end montant" th:text="${#numbers.formatDecimal(o.montantHt,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end montant" th:text="${#numbers.formatDecimal(o.montantTva,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end montant fw-semibold" th:text="${#numbers.formatDecimal(o.montantTtc,1,'POINT',0,'COMMA')}">0</td>
+                            <td class="text-end" th:text="${o.delaiLivraisonJours} + ' j'">0</td>
+                            <td class="text-end" th:text="${o.delaiPaiementJours} + ' j'">0</td>
+                            <td class="text-end fw-semibold" th:text="${o.score}">0</td>
+                            <td><span class="badge bg-secondary badge-statut" th:text="${o.statut.libelle}">Statut</span></td>
+                            <td class="text-end">
+                                <form th:if="${consultation.statut.name() != 'SELECTIONNEE'}"
+                                      th:action="@{'/consultations/' + ${consultation.id} + '/selectionner'}" method="post">
+                                    <input type="hidden" name="proformaId" th:value="${o.id}">
+                                    <input class="form-control form-control-sm mb-1" name="justification" required
+                                           placeholder="Justification du choix" maxlength="800">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Retenir</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(offres)}"><td colspan="9" class="texte-doux">Aucune offre.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <form th:action="@{'/consultations/' + ${consultation.id} + '/comparer'}" method="post" class="m-0">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Recalculer les scores</button>
+                    </form>
+                    <form th:if="${consultation.statut.name() == 'OUVERTE'}"
+                          th:action="@{'/consultations/' + ${consultation.id} + '/cloturer'}" method="post" class="m-0">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Cloturer la consultation</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="carte" th:each="o : ${offres}">
+                <h2 th:text="'Offre ' + ${o.fournisseur.nom}">Offre</h2>
+                <table class="table table-sm table-achat mb-0">
+                    <thead><tr><th>Designation</th><th class="text-end">Quantite</th><th class="text-end">PU HT</th>
+                        <th class="text-end">TVA %</th><th class="text-end">Total HT</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${o.lignes}">
+                        <td th:text="${l.designation}">Article</td>
+                        <td class="text-end" th:text="${l.quantite}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(l.prixUnitaire,1,'POINT',0,'COMMA')}">0</td>
+                        <td class="text-end" th:text="${l.tauxTva}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(l.montantHt,1,'POINT',0,'COMMA')}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="petit texte-doux mt-2 mb-0" th:if="${o.conditions}" th:text="'Conditions : ' + ${o.conditions}"></p>
+                <p class="petit texte-doux mb-0" th:if="${o.justificationChoix}"
+                   th:text="'Justification du choix : ' + ${o.justificationChoix}"></p>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="carte">
+                <h2>Fournisseurs sollicites</h2>
+                <p class="petit texte-doux">
+                    <span th:text="${consultation.nombreFournisseurs}">0</span> sollicite(s),
+                    minimum <span th:text="${minimum}">3</span>.
+                </p>
+                <ul class="list-unstyled petit mb-0">
+                    <li th:each="f : ${consultation.fournisseursSollicites}" class="border-bottom py-1"
+                        th:text="${f.nom}">Fournisseur</li>
+                </ul>
+                <div class="alert alert-warning petit mt-2 mb-0" th:if="${consultation.justificationException != null}">
+                    Exception : <span th:text="${consultation.justificationException}">justification</span>
+                </div>
+                <form th:if="${consultation.statut.name() != 'SELECTIONNEE'}"
+                      th:action="@{'/consultations/' + ${consultation.id} + '/fournisseurs'}" method="post" class="mt-3">
+                    <select class="form-select form-select-sm mb-1" name="fournisseurId" required>
+                        <option value="">Ajouter un fournisseur...</option>
+                        <option th:each="f : ${fournisseurs}" th:value="${f.id}" th:text="${f.nom}">Fournisseur</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-secondary w-100" type="submit">Ajouter</button>
+                </form>
+            </div>
+
+            <div class="carte">
+                <h2>SAISIR UNE PRO-FORMA</h2>
+                <p class="petit texte-doux" th:if="${consultation.statut.name() == 'SELECTIONNEE'}">
+                    Consultation deja selectionnee.
+                </p>
+                <div th:if="${consultation.statut.name() != 'SELECTIONNEE'}">
+                    <p class="petit texte-doux">Choisissez le fournisseur qui a remis une offre.</p>
+                    <ul class="list-unstyled mb-0">
+                        <li th:each="f : ${consultation.fournisseursSollicites}" class="mb-1">
+                            <a class="btn btn-sm btn-outline-secondary w-100"
+                               th:href="@{/consultations/{id}/proforma(id=${consultation.id}, fournisseurId=${f.id})}"
+                               th:text="'Offre de ' + ${f.nom}">Offre</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="carte">
+                <h2>Revalider Finance</h2>
+                <p class="petit texte-doux mb-0">
+                    La selection du fournisseur declenche une revalidation Finance sur le montant TTC retenu,
+                    puis le circuit d'approbation selon les seuils.
+                </p>
+                <a class="btn btn-sm btn-outline-secondary mt-2" th:href="@{'/demandes/' + ${consultation.demande.id}}">
+                    Voir la demande
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Parametres')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Parametres metier</h1>
+    <p class="petit texte-doux">
+        Les seuils et tolerances sont configurables et audites. Une modification ne recalcule jamais
+        les decisions deja enregistrees.
+    </p>
+
+    <div class="carte">
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Cle</th><th>Libelle</th><th>Valeur</th><th>Description</th><th>Modifie le</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${parametres}">
+                    <td class="petit" th:text="${p.cle}">cle</td>
+                    <td th:text="${p.libelle}">Libelle</td>
+                    <td>
+                        <form th:action="@{'/admin/parametres/' + ${p.id}}" method="post" class="d-flex gap-1">
+                            <input class="form-control form-control-sm" name="valeur" th:value="${p.valeur}" style="max-width:130px">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">OK</button>
+                        </form>
+                    </td>
+                    <td class="petit texte-doux" th:text="${p.description}">Description</td>
+                    <td class="petit texte-doux" th:text="${p.dateModification}">Date</td>
+                    <td></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

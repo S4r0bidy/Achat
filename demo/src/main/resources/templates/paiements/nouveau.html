@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Nouveau paiement')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Nouveau paiement</h1>
+
+    <div class="carte">
+        <form th:action="@{/paiements}" th:object="${form}" method="post" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Montant (Ar) *</label>
+                <input class="form-control" type="number" step="0.01" min="0.01" th:field="*{montant}" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date du paiement</label>
+                <input class="form-control" type="date" th:field="*{datePaiement}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Moyen</label>
+                <select class="form-select" th:field="*{moyen}">
+                    <option value="VIREMENT">Virement</option>
+                    <option value="CHEQUE">Cheque</option>
+                    <option value="ESPECES">Especes</option>
+                    <option value="MOBILE">Mobile money</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Reference bancaire</label>
+                <input class="form-control" th:field="*{referenceBancaire}" maxlength="80">
+            </div>
+            <div class="col-12">
+                <p class="petit texte-doux mb-0">
+                    Le paiement peut rester non affecte. Les affectations se font ensuite sur une ou plusieurs
+                    factures validees, dans la limite du montant disponible.
+                </p>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn" style="background-color:#1f6f4a;color:#fff" type="submit">Enregistrer</button>
+                <a class="btn btn-outline-secondary" th:href="@{/paiements}">Annuler</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

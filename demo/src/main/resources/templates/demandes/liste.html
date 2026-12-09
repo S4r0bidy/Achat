@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Demandes')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0" th:text="${titre != null ? titre : 'Liste des demandes'}">Demandes d'achat</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/demandes/a-traiter}"
+               sec:authorize="hasAnyRole('ACHETEUR','ADMIN')">A traiter</a>
+            <a class="btn btn-sm" style="background-color:#1f6f4a;color:#fff" th:href="@{/demandes/nouvelle}"
+               sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN','MAGASINIER')">Nouvelle demande</a>
+        </div>
+    </div>
+
+    <div class="carte p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-achat align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Reference</th><th>Besoin</th><th>Service</th><th>Demandeur</th>
+                    <th>Priorite</th><th>Statut</th><th class="text-end">Montant estime</th><th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${demandes}">
+                    <td><a th:href="@{'/demandes/' + ${d.id}}" th:text="${d.reference}">DA</a></td>
+                    <td th:text="${d.besoin}">Besoin</td>
+                    <td th:text="${d.service.libelle}">Service</td>
+                    <td th:text="${d.demandeur.nomComplet}">Demandeur</td>
+                    <td th:text="${d.priorite.libelle}">Priorite</td>
+                    <td><span class="badge bg-secondary badge-statut" th:text="${d.statut.libelle}">Statut</span></td>
+                    <td class="text-end montant"
+                        th:text="${#numbers.formatDecimal(d.montantEstime,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/demandes/' + ${d.id}}">Ouvrir</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(demandes)}">
+                    <td colspan="8" class="texte-doux">Aucune demande a afficher.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

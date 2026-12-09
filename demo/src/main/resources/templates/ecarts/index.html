@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Ecarts')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Ecarts : reliquats, surplus et quarantaine</h1>
+
+    <div class="carte">
+        <h2>Reliquats ouverts</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Commande</th><th>Article</th><th class="text-end">Reste a livrer</th>
+                    <th>Livraison prevue</th><th>Statut</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${reliquats}">
+                    <td><a th:href="@{'/commandes/' + ${r.bonCommande.id}}" th:text="${r.bonCommande.reference}">BC</a></td>
+                    <td th:text="${r.ligneCommande.designation}">Article</td>
+                    <td class="text-end fw-semibold" th:text="${r.quantiteRestante}">0</td>
+                    <td th:text="${r.dateLivraisonPrevue != null ? r.dateLivraisonPrevue : '-'}">-</td>
+                    <td th:text="${r.statut.libelle}">Ouvert</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reliquats)}"><td colspan="5" class="texte-doux">Aucun reliquat ouvert.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="carte">
+        <h2>Surplus en quarantaine</h2>
+        <p class="petit texte-doux">
+            Un surplus conserve exige deux validations distinctes (Acheteur et Finance) avant toute mise a disposition.
+            Il reste en quarantaine et n'est jamais du stock disponible avant transfert trace.
+        </p>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead>
+                <tr><th>Origine</th><th>Article</th><th class="text-end">Quantite</th><th>Mode</th>
+                    <th>Valid. Acheteur</th><th>Valid. Finance</th><th>Statut</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${surplus}">
+                    <td class="petit" th:text="${s.ligneReception.reception.reference}">REC</td>
+                    <td th:text="${s.ligneReception.ligneCommande.designation}">Article</td>
+                    <td class="text-end fw-semibold" th:text="${s.quantite}">0</td>
+                    <td th:text="${s.mode.libelle}">Mode</td>
+                    <td th:text="${s.validationAcheteur ? 'Oui' : 'Non'}">Non</td>
+                    <td th:text="${s.validationFinance ? 'Oui' : 'Non'}">Non</td>
+                    <td><span class="badge bg-secondary badge-statut" th:text="${s.statut.libelle}">Statut</span></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1" th:if="${s.statut.name() == 'EN_ATTENTE' or s.statut.name() == 'APPROUVE'}">
+                            <form th:if="${!s.validationAcheteur}" th:action="@{'/ecarts/surplus/' + ${s.id} + '/acheteur'}"
+                                  method="post" sec:authorize="hasRole('ACHETEUR')">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Valider Acheteur</button>
+                            </form>
+                            <form th:if="${!s.validationFinance}" th:action="@{'/ecarts/surplus/' + ${s.id} + '/finance'}"
+                                  method="post" sec:authorize="hasRole('FINANCE')">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Valider Finance</button>
+                            </form>
+                            <form th:if="${s.statut.name() == 'APPROUVE'}"
+                                  th:action="@{'/ecarts/surplus/' + ${s.id} + '/disposition'}" method="post"
+                                  sec:authorize="hasAnyRole('MAGASINIER','ADMIN')">
+                                <button class="btn btn-sm btn-success" type="submit">Mettre a disposition</button>
+                            </form>
+                            <form th:if="${s.statut.name() == 'EN_ATTENTE'}"
+                                  th:action="@{'/ecarts/surplus/' + ${s.id} + '/retour'}" method="post"
+                                  sec:authorize="hasAnyRole('MAGASINIER','ACHETEUR','ADMIN')" class="d-flex gap-1">
+                                <input class="form-control form-control-sm" name="motif" required
+                                       placeholder="Motif du retour" style="max-width:170px">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Retourner</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(surplus)}"><td colspan="8" class="texte-doux">Aucun surplus enregistre.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="carte">
+        <h2>Reliquats soldes</h2>
+        <table class="table table-sm table-achat mb-0">
+            <thead><tr><th>Commande</th><th>Article</th><th class="text-end">Quantite</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${reliquatsSoldes}">
+                <td th:text="${r.bonCommande.reference}">BC</td>
+                <td th:text="${r.ligneCommande.designation}">Article</td>
+                <td class="text-end" th:text="${r.quantiteRestante}">0</td>
+                <td th:text="${r.statut.libelle}">Solde</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reliquatsSoldes)}"><td colspan="4" class="texte-doux">Aucun reliquat solde.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

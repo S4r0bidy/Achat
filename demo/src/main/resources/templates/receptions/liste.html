@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Receptions')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Receptions</h1>
+
+    <div class="carte">
+        <h2>Commandes attendues</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Reference</th><th>Fournisseur</th><th>Statut</th><th class="text-end">Montant TTC</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${aRecevoir}">
+                    <td th:text="${c.reference}">BC</td>
+                    <td th:text="${c.fournisseur.nom}">Fournisseur</td>
+                    <td th:text="${c.statut.libelle}">Statut</td>
+                    <td class="text-end montant"
+                        th:text="${#numbers.formatDecimal(c.montantTtc,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary"
+                                            th:href="@{'/receptions/nouvelle/' + ${c.id}}">Receptionner</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(aRecevoir)}"><td colspan="5" class="texte-doux">Aucune commande en attente de livraison.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="carte">
+        <h2>Receptions enregistrees</h2>
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Reference</th><th>Commande</th><th>Date</th><th>BL</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${receptions}">
+                    <td><a th:href="@{'/receptions/' + ${r.id}}" th:text="${r.reference}">REC</a></td>
+                    <td th:text="${r.bonCommande.reference}">BC</td>
+                    <td th:text="${r.dateReception}">Date</td>
+                    <td th:text="${r.numeroBonLivraison}">BL</td>
+                    <td><span class="badge bg-secondary badge-statut" th:text="${r.statut.libelle}">Statut</span></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/receptions/' + ${r.id}}">Ouvrir</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(receptions)}"><td colspan="6" class="texte-doux">Aucune reception.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

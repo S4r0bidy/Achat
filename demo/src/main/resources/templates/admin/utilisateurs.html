@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Utilisateurs et roles')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <h1 class="h4 mb-3">Utilisateurs RH et roles Achat</h1>
+    <p class="petit texte-doux">
+        L'application ne cree aucun compte : elle reference l'identifiant RH et attribue des roles Achat.
+        Un compte desactive perd immediatement l'acces. Toute modification est auditee.
+    </p>
+
+    <div class="carte">
+        <div class="table-responsive">
+            <table class="table table-achat align-middle mb-0">
+                <thead><tr><th>Identifiant RH</th><th>Nom</th><th>Email</th><th>Etat</th><th>Roles Achat</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${utilisateurs}">
+                    <td th:text="${u.identifiantRh}">id</td>
+                    <td th:text="${u.nomComplet}">Nom</td>
+                    <td class="petit" th:text="${u.email}">Email</td>
+                    <td>
+                        <span class="badge" th:classappend="${u.actif} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${u.actif ? 'Actif' : 'Desactive'}">Actif</span>
+                    </td>
+                    <td>
+                        <form th:action="@{'/admin/utilisateurs/' + ${u.id} + '/roles'}" method="post">
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="form-check" th:each="r : ${roles}">
+                                    <input class="form-check-input" type="checkbox" name="roles"
+                                           th:id="'r' + ${u.id} + ${r.name()}" th:value="${r}"
+                                           th:checked="${u.roles.contains(r)}">
+                                    <label class="form-check-label petit" th:for="'r' + ${u.id} + ${r.name()}"
+                                           th:text="${r.libelle}">Role</label>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mt-1" type="submit">Enregistrer les roles</button>
+                        </form>
+                    </td>
+                    <td class="text-end">
+                        <form th:action="@{'/admin/utilisateurs/' + ${u.id} + '/etat'}" method="post">
+                            <button class="btn btn-sm btn-outline-danger" type="submit"
+                                    th:text="${u.actif ? 'Desactiver' : 'Reactiver'}">Etat</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

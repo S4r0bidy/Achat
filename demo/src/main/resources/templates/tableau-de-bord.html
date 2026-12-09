@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Tableau de bord Achat</h1>
+        <a class="btn btn-sm" style="background-color:#1f6f4a;color:#fff"
+           th:href="@{/demandes/nouvelle}" sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN','MAGASINIER')">
+            Nouvelle demande
+        </a>
+    </div>
+
+    <div class="row g-3 mb-2">
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.demandesBrouillon}">0</div>
+                <div class="libelle">Demandes brouillon</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.demandesSoumises}">0</div>
+                <div class="libelle">Demandes en circuit</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.demandesEnAttente}">0</div>
+                <div class="libelle">En attente de decision</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.demandesRejetees}">0</div>
+                <div class="libelle">Rejetees</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.demandesSatisfaitesStock}">0</div>
+                <div class="libelle">Satisfaites par stock</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.consultationsEnCours}">0</div>
+                <div class="libelle">Consultations ouvertes</div></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.proformasAnalyser}">0</div>
+                <div class="libelle">Pro-formas a analyser</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.approbationsEnAttente}">0</div>
+                <div class="libelle">Approbations en attente</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.commandesEnCours}">0</div>
+                <div class="libelle">Commandes en cours</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.reliquatsOuverts}">0</div>
+                <div class="libelle">Reliquats ouverts</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.surplusEnQuarantaine}">0</div>
+                <div class="libelle">Surplus en quarantaine</div></div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="kpi"><div class="valeur" th:text="${indicateurs.facturesBloquees}">0</div>
+                <div class="libelle">Factures bloquees</div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="carte">
+                <h2>Dernieres demandes</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-achat align-middle mb-0">
+                        <thead>
+                        <tr><th>Reference</th><th>Besoin</th><th>Statut</th><th class="text-end">Montant estime</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${dernieresDemandes}">
+                            <td th:text="${d.reference}">DA</td>
+                            <td th:text="${d.besoin}">Besoin</td>
+                            <td><span class="badge bg-secondary badge-statut" th:text="${d.statut.libelle}">Statut</span></td>
+                            <td class="text-end montant"
+                                th:text="${#numbers.formatDecimal(d.montantEstime,1,'POINT',0,'COMMA')} + ' Ar'">0 Ar</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/demandes/' + ${d.id}}">Ouvrir</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(dernieresDemandes)}">
+                            <td colspan="5" class="texte-doux">Aucune demande enregistree.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="carte">
+                <h2>Mes decisions en attente</h2>
+                <ul class="list-unstyled mb-0" th:if="${not #lists.isEmpty(mesApprobations)}">
+                    <li th:each="a : ${mesApprobations}" class="border-bottom py-2">
+                        <div class="d-flex justify-content-between">
+                            <span th:text="${a.referenceDocument}">DA</span>
+                            <span class="badge bg-warning text-dark badge-statut" th:text="${a.libelleNiveau}">N1</span>
+                        </div>
+                        <div class="petit texte-doux"
+                             th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar - creee le ' + ${a.dateCreation}">Montant</div>
+                        <a class="btn btn-sm btn-outline-secondary mt-1" th:href="@{/approbations}">Traiter</a>
+                    </li>
+                </ul>
+                <p class="texte-doux petit mb-0" th:if="${#lists.isEmpty(mesApprobations)}">
+                    Aucune approbation ne vous est attribuee.
+                </p>
+            </div>
+
+            <div class="carte">
+                <h2>Reglement et echeances</h2>
+                <ul class="list-unstyled mb-0 petit">
+                    <li>Factures a payer : <strong th:text="${indicateurs.facturesAPayer}">0</strong></li>
+                    <li>Partiellement payees : <strong th:text="${indicateurs.facturesPartielles}">0</strong></li>
+                    <li>Soldees : <strong th:text="${indicateurs.facturesSoldees}">0</strong></li>
+                    <li>Echeances depassees : <strong th:text="${indicateurs.echeancesDepassees}">0</strong></li>
+                    <li>Montant restant du :
+                        <strong th:text="${#numbers.formatDecimal(indicateurs.montantRestantDu,1,'POINT',0,'COMMA')} + ' Ar'">0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>

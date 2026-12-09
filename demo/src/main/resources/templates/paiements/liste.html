@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Paiements')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<main class="container-fluid px-3 py-4">
+    <div th:replace="~{fragments/common :: alertes}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Paiements fournisseurs</h1>
+        <a class="btn btn-sm" style="background-color:#1f6f4a;color:#fff" th:href="@{/paiements/nouveau}">
+            Nouveau paiement
+        </a>
+    </div>
+
+    <div class="alert alert-warning petit" th:if="${not #lists.isEmpty(enRetard)}">
+        Echeances depassees :
+        <span th:each="f, st : ${enRetard}">
+            <a th:href="@{'/factures/' + ${f.id}}" th:text="${f.reference}">FAC</a><span th:if="${!st.last}">, </span>
+        </span>
+    </div>
+
+    <div class="carte p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-achat align-middle mb-0">
+                <thead><tr><th>Reference</th><th>Date</th><th class="text-end">Montant</th>
+                    <th class="text-end">Affecte</th><th class="text-end">Disponible</th><th>Moyen</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${paiements}">
+                    <td><a th:href="@{'/paiements/' + ${p.id}}" th:text="${p.reference}">PAY</a></td>
+                    <td th:text="${p.datePaiement}">Date</td>
+                    <td class="text-end montant" th:text="${#numbers.formatDecimal(p.montant,1,'POINT',0,'COMMA')}">0</td>
+                    <td class="text-end montant" th:text="${#numbers.formatDecimal(p.montantAffecte,1,'POINT',0,'COMMA')}">0</td>
+                    <td class="text-end montant fw-semibold"
+                        th:text="${#numbers.formatDecimal(p.montantDisponible,1,'POINT',0,'COMMA')}">0</td>
+                    <td th:text="${p.moyen}">Virement</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/paiements/' + ${p.id}}">Ouvrir</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(paiements)}"><td colspan="7" class="texte-doux">Aucun paiement.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: pied}"></footer>
+<script th:src="@{/js/bootstrap.bundle.js}"></script>
+</body>
+</html>
