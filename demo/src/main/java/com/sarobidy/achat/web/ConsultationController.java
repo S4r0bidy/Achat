@@ -14,7 +14,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Controller
@@ -70,7 +69,6 @@ public class ConsultationController {
         Consultation consultation = consultations.charger(id);
         model.addAttribute("consultation", consultation);
         model.addAttribute("offres", consultations.comparer(id));
-        model.addAttribute("tvaListe", List.of(new BigDecimal("0"), new BigDecimal("10"), new BigDecimal("20")));
         model.addAttribute("minimum", parametres.entier(Parametre.NB_MIN_FOURNISSEURS));
         return "consultations/detail";
     }
@@ -108,7 +106,7 @@ public class ConsultationController {
             ligneForm.setDesignation(ligne.getArticle().getDesignation());
             ligneForm.setQuantite(ligne.getQuantiteAAcheter());
             ligneForm.setPrixUnitaire(ligne.getArticle().getPrixReference());
-            ligneForm.setTauxTva(new BigDecimal("20"));
+            ligneForm.setTauxTva(parametres.decimal(Parametre.TAUX_TVA_DEFAUT));
             form.getLignes().add(ligneForm);
         }
         model.addAttribute("consultation", consultation);

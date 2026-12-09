@@ -24,6 +24,7 @@ public class Parametre {
     public static final String POIDS_PRIX = "comparaison.poids.prix";
     public static final String POIDS_DELAI = "comparaison.poids.delai";
     public static final String POIDS_PAIEMENT = "comparaison.poids.paiement";
+    public static final String TAUX_TVA_DEFAUT = "tva.taux.defaut";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

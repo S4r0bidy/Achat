@@ -258,9 +258,13 @@
             <div class="carte">
                 <h2>Cadre du circuit</h2>
                 <ul class="petit texte-doux mb-0 ps-3">
-                    <li>Circuit simplifie sous 200 000 Ar (parametrable).</li>
+                    <li>Circuit simplifie sous
+                        <span th:text="${#numbers.formatDecimal(seuilSimplifie,1,'POINT',0,'COMMA')} + ' Ar'">0</span>
+                        (parametrable).</li>
                     <li>Validation Finance obligatoire au-dessus du seuil.</li>
-                    <li>Approbation N1 jusqu'a 1 000 000 Ar, N2 jusqu'a 5 000 000 Ar, N3 au-dela.</li>
+                    <li>Approbation N1 jusqu'a
+                        <span th:text="${#numbers.formatDecimal(seuilN1,1,'POINT',0,'COMMA')} + ' Ar'">0</span>, N2 jusqu'a
+                        <span th:text="${#numbers.formatDecimal(seuilN2,1,'POINT',0,'COMMA')} + ' Ar'">0</span>, N3 au-dela.</li>
                     <li>Le createur de la demande ne peut jamais l'approuver.</li>
                 </ul>
             </div>

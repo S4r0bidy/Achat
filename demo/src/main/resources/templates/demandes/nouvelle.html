@@ -72,7 +72,9 @@
                 </table>
             </div>
             <p class="petit texte-doux mb-0">
-                Seuil du circuit simplifie : 200 000 Ar (parametrable). En dessous, le circuit est allege.
+                Seuil du circuit simplifie :
+                <span th:text="${#numbers.formatDecimal(seuilSimplifie,1,'POINT',0,'COMMA')} + ' Ar'">0</span>
+                (parametrable). En dessous, le circuit est allege.
             </p>
         </div>
 

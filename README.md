@@ -10,10 +10,12 @@ Implementation du cahier des charges `cahier_des_charges_application_achats.md`.
 ## Demarrage
 
 1. Demarrer MySQL (XAMPP).
-2. Creer la base (optionnel, `createDatabaseIfNotExist=true` la cree) :
-   ```sql
-   CREATE DATABASE achat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+2. Creer le schema et charger les donnees de reference :
+   ```bash
+   mysql -u root -p < database/schema.sql
+   mysql -u root -p < database/data.sql
    ```
+   (ou dans phpMyAdmin : Importer les deux fichiers, dans cet ordre).
 3. Configurer `demo/src/main/resources/application.properties` si besoin
    (utilisateur / mot de passe MySQL).
 4. Lancer :
@@ -23,8 +25,23 @@ Implementation du cahier des charges `cahier_des_charges_application_achats.md`.
    ```
 5. Ouvrir http://127.0.0.1:8080
 
-Au premier demarrage, le schema est cree, puis les referentiels, les parametres et
-les comptes de demonstration sont charges (`DataInitializer`).
+L'application n'execute plus de creation de schema par Hibernate : les deux scripts
+sont la seule source de verite. Elle les rejoue aussi au demarrage
+(`spring.sql.init`), ils sont donc idempotents.
+
+## Base de donnees
+
+| Fichier | Contenu |
+|---|---|
+| `database/schema.sql` | 31 tables, cles primaires, cles etrangeres, index et contraintes uniques |
+| `database/data.sql` | Parametres metier, referentiels, articles, comptes de demonstration |
+
+Les deux fichiers existent aussi dans `demo/src/main/resources/` : ce sont des copies
+executees automatiquement au demarrage (`spring.sql.init.mode=always`,
+`spring.jpa.hibernate.ddl-auto=none`).
+
+Les inserts sont en `INSERT IGNORE` avec des identifiants fixes : rejouer un script
+ne cree pas de doublon. Aucune donnee metier n'est codee dans les classes Java.
 
 ## Comptes de demonstration
 
@@ -95,13 +112,17 @@ il suffit de remplacer la lecture locale par l'appel au fournisseur d'identite R
 ## Structure
 
 ```
+database/
+  schema.sql     structure de la base
+  data.sql       donnees de reference et comptes de demonstration
+
 demo/
   src/main/java/com/sarobidy/achat/
     domain/       entites JPA et enumerations de statut
     repository/   acces aux donnees
     service/      regles metier, workflow, stock, audit, parametres
     web/          controleurs MVC + formulaires
-    config/       securite, donnees initiales
+    config/       securite
   src/main/resources/templates/   pages Thymeleaf
   src/test/java/...               tests du rapprochement facture
 ```
