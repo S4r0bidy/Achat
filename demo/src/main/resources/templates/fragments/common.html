@@ -9,50 +9,167 @@
 </head>
 <body>
 
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark navbar-achat">
-    <div class="container-fluid px-3">
-        <a class="navbar-brand fw-semibold" th:href="@{/tableau-de-bord}">Achat</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuAchat">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="menuAchat">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" th:href="@{/tableau-de-bord}">Tableau de bord</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/demandes}">Demandes</a></li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ACHETEUR','ADMIN')">
-                    <a class="nav-link" th:href="@{/consultations}">Consultations</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/approbations}">Approbations</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/commandes}">Commandes</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/receptions}">Receptions</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/ecarts}">Ecarts</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/factures}">Factures</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/paiements}">Paiements</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/stock}">Stock</a></li>
-                <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Administration</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" th:href="@{/admin/utilisateurs}">Utilisateurs et roles</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/referentiels}">Referentiels</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/parametres}">Parametres</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/audit}">Journal d'audit</a></li>
-                    </ul>
-                </li>
-            </ul>
-            <div class="d-flex align-items-center gap-3" th:if="${utilisateurCourant != null}">
-                <div class="text-white-50 petit text-end">
-                    <div class="fw-semibold text-white" th:text="${utilisateurCourant.nomComplet}">Utilisateur</div>
-                    <div th:text="${utilisateurCourant.libelleRoles}">Role</div>
-                </div>
-                <form th:action="@{/logout}" method="post" class="m-0">
-                    <button class="btn btn-sm btn-outline-light" type="submit">Deconnexion</button>
-                </form>
+<!-- Le fragment garde le nom "navbar" pour ne pas modifier les pages : il rend la barre laterale. -->
+<div th:fragment="navbar" class="app-sidebar-conteneur">
+    <svg class="d-none" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="ico-bord" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+        <symbol id="ico-finance" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></symbol>
+        <symbol id="ico-demande" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+        <symbol id="ico-consultation" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H8l-5 3 1.6-4.6A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+        <symbol id="ico-approbation" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+        <symbol id="ico-commande" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></symbol>
+        <symbol id="ico-reception" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></symbol>
+        <symbol id="ico-ecart" viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+        <symbol id="ico-facture" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6"/><path d="M9 12h6"/></symbol>
+        <symbol id="ico-paiement" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+        <symbol id="ico-stock" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></symbol>
+        <symbol id="ico-admin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+    </svg>
+
+    <aside class="app-sidebar noprint" id="appSidebar">
+        <a class="app-sidebar__marque" th:href="@{/tableau-de-bord}">
+            <span class="app-sidebar__logo">A</span>
+            <span class="app-sidebar__textes">
+                <span class="app-sidebar__titre">Gestion des achats</span>
+                <span class="app-sidebar__sous-titre">Ariary (Ar)</span>
+            </span>
+        </a>
+
+        <nav class="app-sidebar__nav">
+            <div class="app-sidebar__section">Pilotage</div>
+            <a class="app-sidebar__lien"
+               th:classappend="${chemin == '/tableau-de-bord' or chemin == '/'} ? 'actif'"
+               th:href="@{/tableau-de-bord}">
+                <svg class="app-sidebar__ico"><use href="#ico-bord"/></svg><span>Tableau de bord</span>
+            </a>
+            <a class="app-sidebar__lien" sec:authorize="hasAnyRole('FINANCE','ADMIN')"
+               th:classappend="${#strings.startsWith(chemin, '/finance')} ? 'actif'"
+               th:href="@{/finance}">
+                <svg class="app-sidebar__ico"><use href="#ico-finance"/></svg><span>Controle financier</span>
+            </a>
+
+            <div class="app-sidebar__section">Achats</div>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/demandes')} ? 'actif'"
+               th:href="@{/demandes}">
+                <svg class="app-sidebar__ico"><use href="#ico-demande"/></svg><span>Demandes</span>
+            </a>
+            <a class="app-sidebar__lien" sec:authorize="hasAnyRole('ACHETEUR','ADMIN')"
+               th:classappend="${#strings.startsWith(chemin, '/consultations')} ? 'actif'"
+               th:href="@{/consultations}">
+                <svg class="app-sidebar__ico"><use href="#ico-consultation"/></svg><span>Consultations</span>
+            </a>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/approbations')} ? 'actif'"
+               th:href="@{/approbations}">
+                <svg class="app-sidebar__ico"><use href="#ico-approbation"/></svg><span>Approbations</span>
+            </a>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/commandes')} ? 'actif'"
+               th:href="@{/commandes}">
+                <svg class="app-sidebar__ico"><use href="#ico-commande"/></svg><span>Commandes</span>
+            </a>
+
+            <div class="app-sidebar__section">Logistique</div>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/receptions')} ? 'actif'"
+               th:href="@{/receptions}">
+                <svg class="app-sidebar__ico"><use href="#ico-reception"/></svg><span>Receptions</span>
+            </a>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/ecarts')} ? 'actif'"
+               th:href="@{/ecarts}">
+                <svg class="app-sidebar__ico"><use href="#ico-ecart"/></svg><span>Ecarts</span>
+            </a>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/stock')} ? 'actif'"
+               th:href="@{/stock}">
+                <svg class="app-sidebar__ico"><use href="#ico-stock"/></svg><span>Stock</span>
+            </a>
+
+            <div class="app-sidebar__section">Finances</div>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/factures')} ? 'actif'"
+               th:href="@{/factures}">
+                <svg class="app-sidebar__ico"><use href="#ico-facture"/></svg><span>Factures</span>
+            </a>
+            <a class="app-sidebar__lien"
+               th:classappend="${#strings.startsWith(chemin, '/paiements')} ? 'actif'"
+               th:href="@{/paiements}">
+                <svg class="app-sidebar__ico"><use href="#ico-paiement"/></svg><span>Paiements</span>
+            </a>
+
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <div class="app-sidebar__section">Administration</div>
+                <a class="app-sidebar__lien"
+                   th:classappend="${#strings.startsWith(chemin, '/admin/utilisateurs')} ? 'actif'"
+                   th:href="@{/admin/utilisateurs}">
+                    <svg class="app-sidebar__ico"><use href="#ico-admin"/></svg><span>Utilisateurs et roles</span>
+                </a>
+                <a class="app-sidebar__lien"
+                   th:classappend="${#strings.startsWith(chemin, '/admin/referentiels')} ? 'actif'"
+                   th:href="@{/admin/referentiels}">
+                    <svg class="app-sidebar__ico"><use href="#ico-admin"/></svg><span>Referentiels</span>
+                </a>
+                <a class="app-sidebar__lien"
+                   th:classappend="${#strings.startsWith(chemin, '/admin/parametres')} ? 'actif'"
+                   th:href="@{/admin/parametres}">
+                    <svg class="app-sidebar__ico"><use href="#ico-admin"/></svg><span>Parametres</span>
+                </a>
+                <a class="app-sidebar__lien"
+                   th:classappend="${#strings.startsWith(chemin, '/admin/audit')} ? 'actif'"
+                   th:href="@{/admin/audit}">
+                    <svg class="app-sidebar__ico"><use href="#ico-admin"/></svg><span>Journal d'audit</span>
+                </a>
+            </th:block>
+        </nav>
+
+        <div class="app-sidebar__pied" th:if="${utilisateurCourant != null}">
+            <div class="app-sidebar__avatar"
+                 th:text="${#strings.isEmpty(utilisateurCourant.nomComplet)} ? 'U' : ${#strings.substring(utilisateurCourant.nomComplet, 0, 1)}">U</div>
+            <div class="app-sidebar__identite">
+                <div class="app-sidebar__nom" th:text="${utilisateurCourant.nomComplet}">Utilisateur</div>
+                <div class="app-sidebar__role" th:text="${utilisateurCourant.libelleRoles}">Role</div>
             </div>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button class="app-sidebar__sortie" type="submit" title="Deconnexion" aria-label="Deconnexion">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h9"/></svg>
+                </button>
+            </form>
         </div>
-    </div>
-</nav>
+    </aside>
+
+    <button class="app-sidebar-bascule noprint" id="basculeSidebar" type="button"
+            aria-controls="appSidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="app-sidebar-bascule__barre"></span>
+        <span class="app-sidebar-bascule__barre"></span>
+        <span class="app-sidebar-bascule__barre"></span>
+    </button>
+    <div class="app-sidebar-voile noprint" id="voileSidebar"></div>
+
+    <script>
+        (function () {
+            var barre = document.getElementById('appSidebar');
+            var bascule = document.getElementById('basculeSidebar');
+            var voile = document.getElementById('voileSidebar');
+            if (!barre || !bascule || !voile) return;
+            function fermer() {
+                barre.classList.remove('ouvert');
+                voile.classList.remove('visible');
+                bascule.setAttribute('aria-expanded', 'false');
+            }
+            bascule.addEventListener('click', function () {
+                var ouvert = barre.classList.toggle('ouvert');
+                voile.classList.toggle('visible', ouvert);
+                bascule.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+            });
+            voile.addEventListener('click', fermer);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') fermer();
+            });
+        })();
+    </script>
+</div>
 
 <div th:fragment="alertes">
     <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${succes}">

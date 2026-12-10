@@ -47,6 +47,12 @@ public class GlobalControllerAdvice {
         return audit.utilisateurCourantOptional().orElse(null);
     }
 
+    /** Chemin demande, pour marquer l'entree active de la barre laterale. */
+    @ModelAttribute("chemin")
+    public String chemin(jakarta.servlet.http.HttpServletRequest requete) {
+        return requete.getRequestURI();
+    }
+
     @ModelAttribute("services")
     public List<?> services() {
         return services.findByActifTrueOrderByLibelleAsc();
