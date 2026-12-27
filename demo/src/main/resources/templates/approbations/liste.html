@@ -3,35 +3,41 @@
 <head th:replace="~{fragments/common :: head('Approbations')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Approbations</h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Approbations</h1>
+            <p class="page-sous-titre" th:text="${#lists.size(mesEtapes)} + ' decision(s) vous sont attribuees'">0</p>
+        </div>
+    </div>
 
     <div class="carte">
         <h2>Decisions qui me sont attribuees</h2>
         <div class="table-responsive">
-            <table class="table table-achat align-middle mb-0">
+            <table class="table table-achat align-middle">
                 <thead>
                 <tr><th>Document</th><th>Niveau</th><th class="text-end">Montant de reference</th>
-                    <th>Depuis le</th><th>Decision</th></tr>
+                    <th>Depuis le</th><th style="min-width: 360px">Decision</th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="a : ${mesEtapes}">
-                    <td><a th:href="@{'/demandes/' + ${a.documentId}}" th:text="${a.referenceDocument}">DA</a></td>
-                    <td th:text="${a.libelleNiveau}">N1</td>
+                    <td><a class="lien-ref" th:href="@{'/demandes/' + ${a.documentId}}" th:text="${a.referenceDocument}">DA</a></td>
+                    <td><span class="badge badge-statut st-en_attente" th:text="${a.libelleNiveau}">N1</span></td>
                     <td class="text-end montant"
                         th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
                     <td class="petit texte-doux" th:text="${a.dateCreation}">Date</td>
                     <td>
                         <form th:action="@{'/approbations/' + ${a.id} + '/decision'}" method="post" class="d-flex gap-1">
                             <input class="form-control form-control-sm" name="motif" placeholder="Motif / commentaire">
-                            <button class="btn btn-sm btn-success" name="decision" value="ACCEPTEE" type="submit">Approuver</button>
-                            <button class="btn btn-sm btn-outline-danger" name="decision" value="REFUSEE" type="submit">Rejeter</button>
+                            <button class="btn btn-sm btn-vert text-nowrap" name="decision" value="ACCEPTEE" type="submit">Approuver</button>
+                            <button class="btn btn-sm btn-outline-danger text-nowrap" name="decision" value="REFUSEE" type="submit">Rejeter</button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(mesEtapes)}">
-                    <td colspan="5" class="texte-doux">Aucune decision ne vous est attribuee.</td>
+                    <td colspan="5" class="vide">Aucune decision ne vous est attribuee.</td>
                 </tr>
                 </tbody>
             </table>
@@ -41,17 +47,17 @@
     <div class="carte" sec:authorize="hasAnyRole('FINANCE','ACHETEUR','ADMIN','DEMANDEUR','MAGASINIER')">
         <h2>Toutes les approbations en attente</h2>
         <div class="table-responsive">
-            <table class="table table-achat align-middle mb-0">
+            <table class="table table-achat align-middle">
                 <thead><tr><th>Document</th><th>Niveau</th><th class="text-end">Montant</th><th>Depuis le</th></tr></thead>
                 <tbody>
                 <tr th:each="a : ${toutes}">
-                    <td><a th:href="@{'/demandes/' + ${a.documentId}}" th:text="${a.referenceDocument}">DA</a></td>
+                    <td><a class="lien-ref" th:href="@{'/demandes/' + ${a.documentId}}" th:text="${a.referenceDocument}">DA</a></td>
                     <td th:text="${a.libelleNiveau}">N1</td>
                     <td class="text-end montant"
                         th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
                     <td class="petit texte-doux" th:text="${a.dateCreation}">Date</td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(toutes)}"><td colspan="4" class="texte-doux">Aucune approbation en attente.</td></tr>
+                <tr th:if="${#lists.isEmpty(toutes)}"><td colspan="4" class="vide">Aucune approbation en attente.</td></tr>
                 </tbody>
             </table>
         </div>

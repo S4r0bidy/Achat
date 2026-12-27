@@ -142,7 +142,6 @@ public class ConsultationController {
                                @RequestParam String justification, RedirectAttributes ra) {
         try {
             Proforma choisie = consultations.selectionner(id, proformaId, justification);
-            validationSuggestion(choisie);
             ra.addFlashAttribute("succes", "Fournisseur " + choisie.getFournisseur().getNom()
                     + " retenu. Revalidation Finance attendue.");
         } catch (MetierException e) {
@@ -150,9 +149,5 @@ public class ConsultationController {
             return "redirect:/consultations/" + id;
         }
         return "redirect:/consultations/" + id;
-    }
-
-    private void validationSuggestion(Proforma choisie) {
-        // Le score et la justification sont deja persistes ; la revalidation Finance suit.
     }
 }

@@ -27,7 +27,6 @@ public class ApprobationController {
     public String liste(Model model) {
         model.addAttribute("mesEtapes", approbations.enAttentePour(audit.utilisateurCourant()));
         model.addAttribute("toutes", approbations.enAttente());
-        model.addAttribute("historique", approbations.enAttente().isEmpty() ? null : null);
         return "approbations/liste";
     }
 

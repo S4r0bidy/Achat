@@ -3,21 +3,25 @@
 <head th:replace="~{fragments/common :: head('Demandes')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4 mb-0" th:text="${titre != null ? titre : 'Liste des demandes'}">Demandes d'achat</h1>
-        <div class="d-flex gap-2">
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre" th:text="${titre}">Demandes d'achat</h1>
+            <p class="page-sous-titre" th:text="${#lists.size(demandes)} + ' demande(s) affichee(s)'">0 demande</p>
+        </div>
+        <div class="page-actions">
             <a class="btn btn-sm btn-outline-secondary" th:href="@{/demandes/a-traiter}"
                sec:authorize="hasAnyRole('ACHETEUR','ADMIN')">A traiter</a>
-            <a class="btn btn-sm" style="background-color:#1f6f4a;color:#fff" th:href="@{/demandes/nouvelle}"
+            <a class="btn btn-sm btn-vert" th:href="@{/demandes/nouvelle}"
                sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN','MAGASINIER')">Nouvelle demande</a>
         </div>
     </div>
 
     <div class="carte p-0">
         <div class="table-responsive">
-            <table class="table table-hover table-achat align-middle mb-0">
+            <table class="table table-hover table-achat align-middle">
                 <thead>
                 <tr>
                     <th>Reference</th><th>Besoin</th><th>Service</th><th>Demandeur</th>
@@ -26,18 +30,18 @@
                 </thead>
                 <tbody>
                 <tr th:each="d : ${demandes}">
-                    <td><a th:href="@{'/demandes/' + ${d.id}}" th:text="${d.reference}">DA</a></td>
+                    <td><a class="lien-ref" th:href="@{'/demandes/' + ${d.id}}" th:text="${d.reference}">DA</a></td>
                     <td th:text="${d.besoin}">Besoin</td>
                     <td th:text="${d.service.libelle}">Service</td>
                     <td th:text="${d.demandeur.nomComplet}">Demandeur</td>
-                    <td th:text="${d.priorite.libelle}">Priorite</td>
-                    <td><span class="badge bg-secondary badge-statut" th:text="${d.statut.libelle}">Statut</span></td>
+                    <td class="petit" th:text="${d.priorite.libelle}">Priorite</td>
+                    <td><span th:replace="~{fragments/common :: statut(${d.statut})}">Statut</span></td>
                     <td class="text-end montant"
                         th:text="${#numbers.formatDecimal(d.montantEstime,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
                     <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/demandes/' + ${d.id}}">Ouvrir</a></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(demandes)}">
-                    <td colspan="8" class="texte-doux">Aucune demande a afficher.</td>
+                    <td colspan="8" class="vide">Aucune demande a afficher.</td>
                 </tr>
                 </tbody>
             </table>

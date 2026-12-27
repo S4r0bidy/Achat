@@ -7,31 +7,32 @@
     <link rel="stylesheet" th:href="@{/css/achat.css}">
 </head>
 <body class="bg-white">
-<main class="container py-4">
-    <div class="d-flex justify-content-between align-items-start mb-4">
+<main class="container py-4" style="max-width: 900px;">
+    <div class="d-flex justify-content-between align-items-start pb-3 mb-4 border-bottom border-2">
         <div>
-            <h1 class="h4 mb-0">Bon de commande</h1>
-            <div class="texte-doux" th:text="${commande.reference}">BC</div>
+            <div class="text-uppercase petit texte-doux" style="letter-spacing:.08em">Gestion des achats</div>
+            <h1 class="h3 mt-1 mb-0 fw-semibold">Bon de commande</h1>
+            <div class="fw-semibold" th:text="${commande.reference}">BC</div>
         </div>
         <div class="text-end petit">
-            <div>Date d'emission : <span th:text="${commande.dateEmission}">-</span></div>
-            <div>Version : <span th:text="${commande.version}">1</span></div>
-            <div>Demande : <span th:text="${commande.demande.reference}">DA</span></div>
+            <div>Date d'emission : <strong th:text="${commande.dateEmission}">-</strong></div>
+            <div>Version : <strong th:text="${commande.version}">1</strong></div>
+            <div>Demande : <strong th:text="${commande.demande.reference}">DA</strong></div>
         </div>
     </div>
 
     <div class="row mb-4">
         <div class="col-6">
-            <div class="petit texte-doux">Fournisseur</div>
+            <div class="petit texte-doux text-uppercase mb-1">Fournisseur</div>
             <strong th:text="${commande.fournisseur.nom}">Fournisseur</strong>
             <div class="petit" th:text="${commande.fournisseur.adresse}">Adresse</div>
             <div class="petit" th:text="${commande.fournisseur.telephone}">Tel</div>
             <div class="petit" th:text="${commande.fournisseur.email}">Email</div>
         </div>
         <div class="col-6 text-end">
-            <div class="petit texte-doux">Livraison attendue</div>
+            <div class="petit texte-doux text-uppercase mb-1">Livraison attendue</div>
             <strong th:text="${commande.delaiLivraisonJours} + ' jours'">0 jours</strong>
-            <div class="petit texte-doux mt-2">Paiement</div>
+            <div class="petit texte-doux text-uppercase mt-2 mb-1">Paiement</div>
             <strong th:text="${commande.delaiPaiementJours} + ' jours'">30 jours</strong>
         </div>
     </div>
@@ -45,9 +46,9 @@
         <tr th:each="l : ${commande.lignes}">
             <td th:text="${l.designation}">Article</td>
             <td class="text-end" th:text="${l.quantite}">0</td>
-            <td class="text-end" th:text="${#numbers.formatDecimal(l.prixUnitaire,1,'POINT',0,'COMMA')}">0</td>
+            <td class="text-end montant" th:text="${#numbers.formatDecimal(l.prixUnitaire,1,'POINT',0,'COMMA')}">0</td>
             <td class="text-end" th:text="${l.tauxTva}">0</td>
-            <td class="text-end" th:text="${#numbers.formatDecimal(l.montantHt,1,'POINT',0,'COMMA')}">0</td>
+            <td class="text-end montant" th:text="${#numbers.formatDecimal(l.montantHt,1,'POINT',0,'COMMA')}">0</td>
         </tr>
         </tbody>
         <tfoot>
@@ -63,12 +64,20 @@
     <p class="petit texte-doux" th:if="${commande.observations}" th:text="'Conditions : ' + ${commande.observations}"></p>
 
     <div class="row mt-5 petit">
-        <div class="col-6">Le fournisseur<br><br><br>Signature et cachet</div>
-        <div class="col-6 text-end">L'acheteur<br><br><br>Signature et cachet</div>
+        <div class="col-6">
+            <strong>Le fournisseur</strong>
+            <div class="border rounded mt-2" style="height: 6rem;"></div>
+            <div class="mt-1 texte-doux">Signature et cachet</div>
+        </div>
+        <div class="col-6">
+            <strong>L'acheteur</strong>
+            <div class="border rounded mt-2" style="height: 6rem;"></div>
+            <div class="mt-1 texte-doux">Signature et cachet</div>
+        </div>
     </div>
 
-    <div class="mt-4 noprint">
-        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+    <div class="mt-4 noprint d-flex gap-2">
+        <button class="btn btn-sm btn-vert" onclick="window.print()">Imprimer / enregistrer en PDF</button>
         <a class="btn btn-sm btn-outline-secondary" th:href="@{'/commandes/' + ${commande.id}}">Retour</a>
     </div>
 </main>

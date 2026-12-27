@@ -57,7 +57,8 @@ public class FactureService {
             LigneFactureForm ligneForm = new LigneFactureForm();
             ligneForm.setLigneCommandeId(ligne.getId());
             ligneForm.setDesignation(ligne.getDesignation());
-            ligneForm.setQuantite(ligne.getQuantiteRecue());
+            BigDecimal reste = ligne.getQuantiteRecue().subtract(ligne.getQuantiteFacturee());
+            ligneForm.setQuantite(reste.signum() > 0 ? reste : BigDecimal.ZERO);
             ligneForm.setPrixUnitaire(ligne.getPrixUnitaire());
             ligneForm.setTauxTva(ligne.getTauxTva());
             form.getLignes().add(ligneForm);

@@ -78,7 +78,6 @@ public class DemandeController {
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
         DemandeAchat demande = demandes.charger(id);
-        Utilisateur utilisateur = audit.utilisateurCourant();
         model.addAttribute("demande", demande);
         model.addAttribute("historiques", audit.historiqueDocument(TypeDocument.DEMANDE, id));
         model.addAttribute("validationsFinance", finance.historique(id));
@@ -92,7 +91,6 @@ public class DemandeController {
             model.addAttribute("consultation", consultation);
             model.addAttribute("offres", consultations.offres(consultation.getId()));
         }
-        model.addAttribute("peutApprouver", !approbations.enAttentePour(utilisateur).isEmpty());
         return "demandes/detail";
     }
 

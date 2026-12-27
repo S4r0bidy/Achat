@@ -172,15 +172,20 @@
 </div>
 
 <div th:fragment="alertes">
-    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${succes}">
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" th:if="${succes}">
         <span th:text="${succes}">Action effectuee</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${erreur}">
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" th:if="${erreur}">
         <span th:text="${erreur}">Erreur</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 </div>
+
+<!-- Badge de statut colore selon la valeur de l'enum. -->
+<span th:fragment="statut(statut)" class="badge badge-statut"
+      th:classappend="'st-' + ${#strings.toLowerCase(statut.name())}"
+      th:text="${statut.libelle}">Statut</span>
 
 <footer th:fragment="pied" class="container-fluid text-center texte-doux petit py-3 noprint">
     Application de gestion des achats - devise de reference : Ariary (Ar)

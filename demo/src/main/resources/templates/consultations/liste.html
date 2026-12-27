@@ -3,27 +3,32 @@
 <head th:replace="~{fragments/common :: head('Consultations')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Consultations fournisseurs</h1>
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Consultations fournisseurs</h1>
+            <p class="page-sous-titre" th:text="${#lists.size(consultations)} + ' consultation(s)'">0</p>
+        </div>
+    </div>
     <div class="carte p-0">
         <div class="table-responsive">
-            <table class="table table-hover table-achat align-middle mb-0">
+            <table class="table table-hover table-achat align-middle">
                 <thead>
                 <tr><th>Reference</th><th>Demande</th><th>Besoin</th><th class="text-end">Fournisseurs</th>
                     <th>Statut</th><th>Creee le</th><th></th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="c : ${consultations}">
-                    <td><a th:href="@{'/consultations/' + ${c.id}}" th:text="${c.reference}">CONS</a></td>
-                    <td><a th:href="@{'/demandes/' + ${c.demande.id}}" th:text="${c.demande.reference}">DA</a></td>
+                    <td><a class="lien-ref" th:href="@{'/consultations/' + ${c.id}}" th:text="${c.reference}">CONS</a></td>
+                    <td><a class="lien-ref" th:href="@{'/demandes/' + ${c.demande.id}}" th:text="${c.demande.reference}">DA</a></td>
                     <td th:text="${c.demande.besoin}">Besoin</td>
                     <td class="text-end" th:text="${c.nombreFournisseurs}">0</td>
-                    <td><span class="badge bg-secondary badge-statut" th:text="${c.statut.libelle}">Statut</span></td>
+                    <td><span th:replace="~{fragments/common :: statut(${c.statut})}">Statut</span></td>
                     <td class="petit texte-doux" th:text="${c.dateCreation}">Date</td>
                     <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/consultations/' + ${c.id}}">Ouvrir</a></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(consultations)}"><td colspan="7" class="texte-doux">Aucune consultation.</td></tr>
+                <tr th:if="${#lists.isEmpty(consultations)}"><td colspan="7" class="vide">Aucune consultation.</td></tr>
                 </tbody>
             </table>
         </div>

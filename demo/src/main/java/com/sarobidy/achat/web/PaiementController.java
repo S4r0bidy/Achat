@@ -35,7 +35,6 @@ public class PaiementController {
     @GetMapping
     public String liste(Model model) {
         model.addAttribute("paiements", paiements.lister());
-        model.addAttribute("factureService", factures);
         model.addAttribute("enRetard", factures.enRetard());
         return "paiements/liste";
     }

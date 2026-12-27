@@ -3,26 +3,33 @@
 <head th:replace="~{fragments/common :: head('Stock')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Stock et mouvements</h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Stock et mouvements</h1>
+            <p class="page-sous-titre">Disponible, quarantaine et derniers mouvements traces.</p>
+        </div>
+    </div>
 
     <div class="row g-3">
         <div class="col-xl-6">
             <div class="carte">
                 <h2>Articles</h2>
                 <div class="table-responsive">
-                    <table class="table table-sm table-achat align-middle mb-0">
+                    <table class="table table-achat align-middle">
                         <thead><tr><th>Code</th><th>Designation</th><th class="text-end">Disponible</th>
                             <th class="text-end">Quarantaine</th><th class="text-end">Prix reference</th></tr></thead>
                         <tbody>
                         <tr th:each="a : ${articles}">
-                            <td th:text="${a.code}">ART</td>
+                            <td class="petit fw-semibold" th:text="${a.code}">ART</td>
                             <td th:text="${a.designation}">Article</td>
                             <td class="text-end fw-semibold" th:text="${a.stockDisponible}">0</td>
                             <td class="text-end" th:text="${a.stockQuarantaine}">0</td>
                             <td class="text-end montant" th:text="${#numbers.formatDecimal(a.prixReference,1,'POINT',0,'COMMA')}">0</td>
                         </tr>
+                        <tr th:if="${#lists.isEmpty(articles)}"><td colspan="5" class="vide">Aucun article.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -31,20 +38,20 @@
         <div class="col-xl-6">
             <div class="carte">
                 <h2>Derniers mouvements</h2>
-                <div class="table-responsive">
-                    <table class="table table-sm table-achat align-middle mb-0">
+                <div class="table-responsive" style="max-height: 560px; overflow-y: auto;">
+                    <table class="table table-sm table-achat align-middle">
                         <thead><tr><th>Date</th><th>Article</th><th>Type</th><th class="text-end">Quantite</th>
                             <th>Document</th><th>Auteur</th></tr></thead>
                         <tbody>
                         <tr th:each="m : ${mouvements}">
                             <td class="petit" th:text="${m.dateMouvement}">Date</td>
-                            <td th:text="${m.article.code}">ART</td>
+                            <td class="petit fw-semibold" th:text="${m.article.code}">ART</td>
                             <td class="petit" th:text="${m.type.libelle}">Type</td>
                             <td class="text-end" th:text="${m.quantite}">0</td>
                             <td class="petit" th:text="${m.referenceDocument}">REF</td>
                             <td class="petit" th:text="${m.auteur != null ? m.auteur.nomComplet : '-'}">-</td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(mouvements)}"><td colspan="6" class="texte-doux">Aucun mouvement.</td></tr>
+                        <tr th:if="${#lists.isEmpty(mouvements)}"><td colspan="6" class="vide">Aucun mouvement.</td></tr>
                         </tbody>
                     </table>
                 </div>

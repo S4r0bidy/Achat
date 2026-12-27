@@ -26,7 +26,8 @@ public class ReceptionService {
 
     public ReceptionService(ReceptionRepository receptions, BonCommandeRepository commandes,
                             ReliquatRepository reliquats, TraitementSurplusRepository surplus,
-                            LigneReceptionRepository lignesReceptions,                                ReferenceService references, StockService stockService, AuditService audit) {
+                            LigneReceptionRepository lignesReceptions, ReferenceService references,
+                            StockService stockService, AuditService audit) {
         this.receptions = receptions;
         this.commandes = commandes;
         this.reliquats = reliquats;

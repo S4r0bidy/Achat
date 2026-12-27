@@ -3,26 +3,32 @@
 <head th:replace="~{fragments/common :: head('Receptions')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Receptions</h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Receptions</h1>
+            <p class="page-sous-titre">Commandes attendues et receptions enregistrees.</p>
+        </div>
+    </div>
 
     <div class="carte">
         <h2>Commandes attendues</h2>
         <div class="table-responsive">
-            <table class="table table-achat align-middle mb-0">
+            <table class="table table-achat align-middle">
                 <thead><tr><th>Reference</th><th>Fournisseur</th><th>Statut</th><th class="text-end">Montant TTC</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="c : ${aRecevoir}">
-                    <td th:text="${c.reference}">BC</td>
+                    <td><a class="lien-ref" th:href="@{'/commandes/' + ${c.id}}" th:text="${c.reference}">BC</a></td>
                     <td th:text="${c.fournisseur.nom}">Fournisseur</td>
-                    <td th:text="${c.statut.libelle}">Statut</td>
+                    <td><span th:replace="~{fragments/common :: statut(${c.statut})}">Statut</span></td>
                     <td class="text-end montant"
                         th:text="${#numbers.formatDecimal(c.montantTtc,1,'POINT',0,'COMMA')} + ' Ar'">0</td>
-                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary"
+                    <td class="text-end"><a class="btn btn-sm btn-vert"
                                             th:href="@{'/receptions/nouvelle/' + ${c.id}}">Receptionner</a></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(aRecevoir)}"><td colspan="5" class="texte-doux">Aucune commande en attente de livraison.</td></tr>
+                <tr th:if="${#lists.isEmpty(aRecevoir)}"><td colspan="5" class="vide">Aucune commande en attente de livraison.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -31,18 +37,18 @@
     <div class="carte">
         <h2>Receptions enregistrees</h2>
         <div class="table-responsive">
-            <table class="table table-achat align-middle mb-0">
+            <table class="table table-hover table-achat align-middle">
                 <thead><tr><th>Reference</th><th>Commande</th><th>Date</th><th>BL</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${receptions}">
-                    <td><a th:href="@{'/receptions/' + ${r.id}}" th:text="${r.reference}">REC</a></td>
+                    <td><a class="lien-ref" th:href="@{'/receptions/' + ${r.id}}" th:text="${r.reference}">REC</a></td>
                     <td th:text="${r.bonCommande.reference}">BC</td>
                     <td th:text="${r.dateReception}">Date</td>
                     <td th:text="${r.numeroBonLivraison}">BL</td>
-                    <td><span class="badge bg-secondary badge-statut" th:text="${r.statut.libelle}">Statut</span></td>
+                    <td><span th:replace="~{fragments/common :: statut(${r.statut})}">Statut</span></td>
                     <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{'/receptions/' + ${r.id}}">Ouvrir</a></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(receptions)}"><td colspan="6" class="texte-doux">Aucune reception.</td></tr>
+                <tr th:if="${#lists.isEmpty(receptions)}"><td colspan="6" class="vide">Aucune reception.</td></tr>
                 </tbody>
             </table>
         </div>

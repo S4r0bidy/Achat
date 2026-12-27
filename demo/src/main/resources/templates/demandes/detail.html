@@ -3,16 +3,16 @@
 <head th:replace="~{fragments/common :: head('Demande')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
 
-    <div class="entete-document mb-3">
+    <div class="entete-document">
         <div>
             <h1 class="h4 mb-1" th:text="${demande.reference}">DA-2026-0001</h1>
             <p class="texte-doux mb-0" th:text="${demande.besoin}">Besoin</p>
         </div>
         <div class="text-end">
-            <span class="badge bg-secondary badge-statut fs-6" th:text="${demande.statut.libelle}">Statut</span>
+            <span th:replace="~{fragments/common :: statut(${demande.statut})}">Statut</span>
             <div class="petit texte-doux mt-1"
                  th:text="'Creee le ' + ${demande.dateCreation} + ' par ' + ${demande.demandeur.nomComplet}">Creation</div>
         </div>
@@ -22,18 +22,18 @@
         <div class="col-xl-8">
             <div class="carte">
                 <h2>Informations</h2>
-                <div class="row g-2 petit">
-                    <div class="col-md-4"><span class="texte-doux">Service</span><br>
+                <div class="row g-3 petit">
+                    <div class="col-6 col-md-4"><span class="texte-doux">Service</span><br>
                         <strong th:text="${demande.service.libelle}">Service</strong></div>
-                    <div class="col-md-4"><span class="texte-doux">Centre de cout</span><br>
+                    <div class="col-6 col-md-4"><span class="texte-doux">Centre de cout</span><br>
                         <strong th:text="${demande.service.centreCout}">CC</strong></div>
-                    <div class="col-md-4"><span class="texte-doux">Priorite</span><br>
+                    <div class="col-6 col-md-4"><span class="texte-doux">Priorite</span><br>
                         <strong th:text="${demande.priorite.libelle}">Priorite</strong></div>
-                    <div class="col-md-4"><span class="texte-doux">Date souhaitee</span><br>
+                    <div class="col-6 col-md-4"><span class="texte-doux">Date souhaitee</span><br>
                         <strong th:text="${demande.dateSouhaitee}">Date</strong></div>
-                    <div class="col-md-4"><span class="texte-doux">Soumission</span><br>
+                    <div class="col-6 col-md-4"><span class="texte-doux">Soumission</span><br>
                         <strong th:text="${demande.dateSoumission != null ? demande.dateSoumission : 'Non soumise'}">-</strong></div>
-                    <div class="col-md-4"><span class="texte-doux">Montant estime</span><br>
+                    <div class="col-6 col-md-4"><span class="texte-doux">Montant estime</span><br>
                         <strong class="montant"
                                 th:text="${#numbers.formatDecimal(demande.montantEstime,1,'POINT',0,'COMMA')} + ' Ar'">0</strong></div>
                 </div>
@@ -59,7 +59,7 @@
                         <tbody>
                         <tr th:each="l : ${demande.lignes}">
                             <td>
-                                <div th:text="${l.article.designation}">Article</div>
+                                <div class="fw-semibold" th:text="${l.article.designation}">Article</div>
                                 <div class="petit texte-doux" th:text="${l.description}">Description</div>
                             </td>
                             <td class="text-end" th:text="${l.quantite} + ' ' + ${l.unite != null ? l.unite.code : ''}">1</td>
@@ -76,54 +76,64 @@
                             </td>
                         </tr>
                         </tbody>
+                        <tfoot>
+                        <tr>
+                            <th colspan="4" class="text-end">Montant restant a acheter</th>
+                            <th class="text-end montant"
+                                th:text="${#numbers.formatDecimal(montantAchat,1,'POINT',0,'COMMA')} + ' Ar'">0</th>
+                            <th></th>
+                        </tr>
+                        </tfoot>
                     </table>
                 </div>
-                <div class="d-flex justify-content-between petit border-top pt-2">
-                    <span class="texte-doux">Montant restant a acheter</span>
-                    <strong class="montant"
-                            th:text="${#numbers.formatDecimal(montantAchat,1,'POINT',0,'COMMA')} + ' Ar'">0</strong>
-                </div>
-                <p class="petit texte-doux mt-2 mb-0" th:if="${demande.statut.name() == 'CLOTUREE'}">
+                <p class="aide mt-2 mb-0" th:if="${demande.statut.name() == 'CLOTUREE'}">
                     Le besoin a ete integralement couvert par le stock disponible : la demande est cloturee.
                 </p>
 
-                <form th:if="${demande.statut.name() == 'BROUILLON'}"
-                      th:action="@{'/demandes/' + ${demande.id} + '/lignes'}" method="post"
-                      th:object="${ligneForm}" class="row g-2 align-items-end mt-3">
-                    <div class="col-md-5">
-                        <label class="form-label petit">Ajouter une ligne</label>
-                        <select class="form-select form-select-sm" th:field="*{articleId}">
-                            <option value="">Choisir un article...</option>
-                            <option th:each="a : ${articles}" th:value="${a.id}"
-                                    th:text="${a.code} + ' - ' + ${a.designation}">Article</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label petit">Quantite</label>
-                        <input class="form-control form-control-sm" type="number" step="0.01" min="0"
-                               th:field="*{quantite}">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label petit">Prix estime</label>
-                        <input class="form-control form-control-sm" type="number" step="0.01" min="0"
-                               th:field="*{prixEstime}">
-                    </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-sm btn-outline-secondary w-100" type="submit">Ajouter</button>
-                    </div>
-                </form>
+                <div class="bloc-ajout" th:if="${demande.statut.name() == 'BROUILLON'}">
+                    <div class="bloc-ajout__titre">Ajouter une ligne</div>
+                    <form th:action="@{'/demandes/' + ${demande.id} + '/lignes'}" method="post"
+                          th:object="${ligneForm}" class="row g-2 align-items-end">
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label petit" for="ligneArticleId">Article</label>
+                            <select class="form-select form-select-sm" id="ligneArticleId" th:field="*{articleId}">
+                                <option value="">Choisir un article...</option>
+                                <option th:each="a : ${articles}" th:value="${a.id}"
+                                        th:text="${a.code} + ' - ' + ${a.designation}">Article</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-6">
+                            <label class="form-label petit" for="ligneQuantite">Quantite</label>
+                            <input class="form-control form-control-sm" id="ligneQuantite" type="number"
+                                   step="0.01" min="0" th:field="*{quantite}">
+                        </div>
+                        <div class="col-lg-2 col-6">
+                            <label class="form-label petit" for="lignePrix">Prix estime</label>
+                            <input class="form-control form-control-sm" id="lignePrix" type="number"
+                                   step="0.01" min="0" placeholder="Auto" th:field="*{prixEstime}">
+                        </div>
+                        <div class="col-lg-2 col-6">
+                            <label class="form-label petit" for="ligneDescription">Description</label>
+                            <input class="form-control form-control-sm" id="ligneDescription" maxlength="400"
+                                   placeholder="Optionnel" th:field="*{description}">
+                        </div>
+                        <div class="col-lg-2 col-12">
+                            <button class="btn btn-sm btn-vert w-100" type="submit">+ Ajouter la ligne</button>
+                        </div>
+                    </form>
+                </div>
             </div>
 
             <div class="carte" th:if="${consultation != null}">
                 <h2>Consultation et offres</h2>
                 <p class="petit mb-2">
-                    Consultation <a th:href="@{'/consultations/' + ${consultation.id}}"
+                    Consultation <a class="lien-ref" th:href="@{'/consultations/' + ${consultation.id}}"
                                     th:text="${consultation.reference}">CONS</a>
-                    <span class="badge bg-secondary badge-statut" th:text="${consultation.statut.libelle}">Statut</span>
+                    <span th:replace="~{fragments/common :: statut(${consultation.statut})}">Statut</span>
                     <span class="texte-doux" th:text="' - ' + ${consultation.nombreFournisseurs} + ' fournisseur(s) sollicite(s)'"></span>
                 </p>
                 <div class="table-responsive" th:if="${not #lists.isEmpty(offres)}">
-                    <table class="table table-sm table-achat align-middle mb-0">
+                    <table class="table table-sm table-achat align-middle">
                         <thead>
                         <tr><th>Fournisseur</th><th class="text-end">Montant TTC</th><th class="text-end">Delai livraison</th>
                             <th class="text-end">Delai paiement</th><th class="text-end">Score</th><th>Statut</th></tr>
@@ -136,17 +146,17 @@
                             <td class="text-end" th:text="${o.delaiLivraisonJours} + ' j'">0</td>
                             <td class="text-end" th:text="${o.delaiPaiementJours} + ' j'">0</td>
                             <td class="text-end" th:text="${o.score}">0</td>
-                            <td><span class="badge bg-secondary badge-statut" th:text="${o.statut.libelle}">Statut</span></td>
+                            <td><span th:replace="~{fragments/common :: statut(${o.statut})}">Statut</span></td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
-                <p class="petit texte-doux mb-0" th:if="${#lists.isEmpty(offres)}">Aucune offre enregistree.</p>
+                <p class="aide mb-0" th:if="${#lists.isEmpty(offres)}">Aucune offre enregistree.</p>
             </div>
 
             <div class="carte">
                 <h2>Historique</h2>
-                <ul class="list-unstyled chrono mb-0">
+                <ul class="chrono">
                     <li th:each="h : ${historiques}">
                         <div class="d-flex justify-content-between petit">
                             <strong th:text="${h.action}">Action</strong>
@@ -159,6 +169,7 @@
                         </div>
                     </li>
                 </ul>
+                <p class="aide mb-0" th:if="${#lists.isEmpty(historiques)}">Aucun evenement.</p>
             </div>
         </div>
 
@@ -169,7 +180,7 @@
                 <form th:if="${demande.statut.name() == 'BROUILLON'}"
                       th:action="@{'/demandes/' + ${demande.id} + '/soumettre'}" method="post" class="mb-2"
                       sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN','MAGASINIER')">
-                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                    <button class="btn btn-vert w-100" type="submit">
                         Soumettre et analyser le stock
                     </button>
                 </form>
@@ -185,7 +196,7 @@
                 <form th:if="${demande.statut.name() == 'APPROUVEE' and commandeExistante == null}"
                       th:action="@{'/demandes/' + ${demande.id} + '/commander'}" method="post" class="mb-2"
                       sec:authorize="hasRole('ACHETEUR')">
-                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                    <button class="btn btn-vert w-100" type="submit">
                         Creer le bon de commande
                     </button>
                 </form>
@@ -193,30 +204,31 @@
                 <form th:if="${demande.statut.name() != 'ANNULEE' and demande.statut.name() != 'CLOTUREE' and demande.statut.name() != 'COMMANDEE'}"
                       th:action="@{'/demandes/' + ${demande.id} + '/annuler'}" method="post"
                       sec:authorize="hasAnyRole('DEMANDEUR','ACHETEUR','ADMIN')">
-                    <label class="form-label petit texte-doux">Annuler la demande</label>
-                    <input class="form-control form-control-sm mb-1" name="motif" required maxlength="500"
-                           placeholder="Motif obligatoire">
-                    <button class="btn btn-sm btn-outline-danger w-100" type="submit">Annuler</button>
+                    <label class="form-label petit texte-doux" for="motifAnnulation">Annuler la demande</label>
+                    <input class="form-control form-control-sm mb-2" id="motifAnnulation" name="motif" required
+                           maxlength="500" placeholder="Motif obligatoire">
+                    <button class="btn btn-sm btn-outline-danger w-100" type="submit">Annuler la demande</button>
                 </form>
             </div>
 
             <div class="carte" sec:authorize="hasAnyRole('FINANCE','ADMIN')"
                  th:if="${demande.statut.name() == 'EN_VALIDATION_FINANCIERE' or demande.statut.name() == 'OFFRE_SELECTIONNEE'}">
                 <h2>Decision Finance</h2>
-                <p class="petit texte-doux">
+                <p class="aide">
                     <span th:if="${demande.statut.name() == 'EN_VALIDATION_FINANCIERE'}">Controle budgetaire initial.</span>
                     <span th:if="${demande.statut.name() == 'OFFRE_SELECTIONNEE'}">Revalidation de l'offre retenue.</span>
                 </p>
                 <form th:action="@{'/finance/' + ${demande.id} + '/decision'}" method="post">
-                    <textarea class="form-control form-control-sm mb-2" name="motif" rows="2"
-                              placeholder="Motif (obligatoire en cas de refus)"></textarea>
+                    <label class="form-label petit" for="motifFinance">Motif</label>
+                    <textarea class="form-control form-control-sm mb-2" id="motifFinance" name="motif" rows="2"
+                              placeholder="Obligatoire en cas de refus"></textarea>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-success flex-fill" name="decision" value="ACCEPTEE" type="submit">Accepter</button>
+                        <button class="btn btn-sm btn-vert flex-fill" name="decision" value="ACCEPTEE" type="submit">Accepter</button>
                         <button class="btn btn-sm btn-outline-danger flex-fill" name="decision" value="REFUSEE" type="submit">Refuser</button>
                     </div>
                 </form>
                 <div class="table-responsive mt-3" th:if="${not #lists.isEmpty(validationsFinance)}">
-                    <table class="table table-sm table-achat mb-0">
+                    <table class="table table-sm table-achat">
                         <thead><tr><th>Type</th><th>Decision</th><th>Auteur</th></tr></thead>
                         <tbody>
                         <tr th:each="v : ${validationsFinance}">
@@ -233,9 +245,9 @@
                 <h2>Circuit d'approbation</h2>
                 <ul class="list-unstyled mb-0">
                     <li th:each="a : ${etapes}" class="border-bottom py-2 petit">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <strong th:text="'Niveau ' + ${a.libelleNiveau}">N1</strong>
-                            <span class="badge bg-secondary badge-statut" th:text="${a.statut.libelle}">Statut</span>
+                            <span th:replace="~{fragments/common :: statut(${a.statut})}">Statut</span>
                         </div>
                         <div class="texte-doux"
                              th:text="${#numbers.formatDecimal(a.montant,1,'POINT',0,'COMMA')} + ' Ar'">0</div>
@@ -243,11 +255,11 @@
                              th:text="${a.approbateur.nomComplet} + ' - ' + ${a.dateDecision}">Approbateur</div>
                         <div class="texte-doux" th:if="${a.motif}" th:text="'Motif : ' + ${a.motif}"></div>
                         <form th:if="${a.statut.name() == 'EN_ATTENTE'}"
-                              th:action="@{'/approbations/' + ${a.id} + '/decision'}" method="post" class="mt-1"
+                              th:action="@{'/approbations/' + ${a.id} + '/decision'}" method="post" class="mt-2"
                               sec:authorize="hasAnyRole('APPROBATEUR_N1','APPROBATEUR_N2','APPROBATEUR_N3')">
-                            <input class="form-control form-control-sm mb-1" name="motif" placeholder="Motif / commentaire">
+                            <input class="form-control form-control-sm mb-2" name="motif" placeholder="Motif / commentaire">
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-success flex-fill" name="decision" value="ACCEPTEE" type="submit">Approuver</button>
+                                <button class="btn btn-sm btn-vert flex-fill" name="decision" value="ACCEPTEE" type="submit">Approuver</button>
                                 <button class="btn btn-sm btn-outline-danger flex-fill" name="decision" value="REFUSEE" type="submit">Rejeter</button>
                             </div>
                         </form>
@@ -257,7 +269,7 @@
 
             <div class="carte">
                 <h2>Cadre du circuit</h2>
-                <ul class="petit texte-doux mb-0 ps-3">
+                <ul class="aide mb-0 ps-3">
                     <li>Circuit simplifie sous
                         <span th:text="${#numbers.formatDecimal(seuilSimplifie,1,'POINT',0,'COMMA')} + ' Ar'">0</span>
                         (parametrable).</li>

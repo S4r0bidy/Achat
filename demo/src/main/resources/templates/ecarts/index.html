@@ -3,25 +3,31 @@
 <head th:replace="~{fragments/common :: head('Ecarts')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Ecarts : reliquats, surplus et quarantaine</h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Ecarts : reliquats, surplus et quarantaine</h1>
+            <p class="page-sous-titre">Suivi des livraisons partielles et des surplus mis en quarantaine.</p>
+        </div>
+    </div>
 
     <div class="carte">
         <h2>Reliquats ouverts</h2>
         <div class="table-responsive">
-            <table class="table table-achat align-middle mb-0">
+            <table class="table table-achat align-middle">
                 <thead><tr><th>Commande</th><th>Article</th><th class="text-end">Reste a livrer</th>
                     <th>Livraison prevue</th><th>Statut</th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${reliquats}">
-                    <td><a th:href="@{'/commandes/' + ${r.bonCommande.id}}" th:text="${r.bonCommande.reference}">BC</a></td>
+                    <td><a class="lien-ref" th:href="@{'/commandes/' + ${r.bonCommande.id}}" th:text="${r.bonCommande.reference}">BC</a></td>
                     <td th:text="${r.ligneCommande.designation}">Article</td>
                     <td class="text-end fw-semibold" th:text="${r.quantiteRestante}">0</td>
                     <td th:text="${r.dateLivraisonPrevue != null ? r.dateLivraisonPrevue : '-'}">-</td>
-                    <td th:text="${r.statut.libelle}">Ouvert</td>
+                    <td><span th:replace="~{fragments/common :: statut(${r.statut})}">Ouvert</span></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(reliquats)}"><td colspan="5" class="texte-doux">Aucun reliquat ouvert.</td></tr>
+                <tr th:if="${#lists.isEmpty(reliquats)}"><td colspan="5" class="vide">Aucun reliquat ouvert.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -29,12 +35,12 @@
 
     <div class="carte">
         <h2>Surplus en quarantaine</h2>
-        <p class="petit texte-doux">
+        <p class="aide">
             Un surplus conserve exige deux validations distinctes (Acheteur et Finance) avant toute mise a disposition.
             Il reste en quarantaine et n'est jamais du stock disponible avant transfert trace.
         </p>
         <div class="table-responsive">
-            <table class="table table-achat align-middle mb-0">
+            <table class="table table-achat align-middle">
                 <thead>
                 <tr><th>Origine</th><th>Article</th><th class="text-end">Quantite</th><th>Mode</th>
                     <th>Valid. Acheteur</th><th>Valid. Finance</th><th>Statut</th><th>Actions</th></tr>
@@ -44,10 +50,16 @@
                     <td class="petit" th:text="${s.ligneReception.reception.reference}">REC</td>
                     <td th:text="${s.ligneReception.ligneCommande.designation}">Article</td>
                     <td class="text-end fw-semibold" th:text="${s.quantite}">0</td>
-                    <td th:text="${s.mode.libelle}">Mode</td>
-                    <td th:text="${s.validationAcheteur ? 'Oui' : 'Non'}">Non</td>
-                    <td th:text="${s.validationFinance ? 'Oui' : 'Non'}">Non</td>
-                    <td><span class="badge bg-secondary badge-statut" th:text="${s.statut.libelle}">Statut</span></td>
+                    <td class="petit" th:text="${s.mode.libelle}">Mode</td>
+                    <td>
+                        <span th:class="${s.validationAcheteur} ? 'badge badge-ok' : 'badge badge-ko'"
+                              th:text="${s.validationAcheteur ? 'Oui' : 'Non'}">Non</span>
+                    </td>
+                    <td>
+                        <span th:class="${s.validationFinance} ? 'badge badge-ok' : 'badge badge-ko'"
+                              th:text="${s.validationFinance ? 'Oui' : 'Non'}">Non</span>
+                    </td>
+                    <td><span th:replace="~{fragments/common :: statut(${s.statut})}">Statut</span></td>
                     <td>
                         <div class="d-flex flex-wrap gap-1" th:if="${s.statut.name() == 'EN_ATTENTE' or s.statut.name() == 'APPROUVE'}">
                             <form th:if="${!s.validationAcheteur}" th:action="@{'/ecarts/surplus/' + ${s.id} + '/acheteur'}"
@@ -61,7 +73,7 @@
                             <form th:if="${s.statut.name() == 'APPROUVE'}"
                                   th:action="@{'/ecarts/surplus/' + ${s.id} + '/disposition'}" method="post"
                                   sec:authorize="hasAnyRole('MAGASINIER','ADMIN')">
-                                <button class="btn btn-sm btn-success" type="submit">Mettre a disposition</button>
+                                <button class="btn btn-sm btn-vert" type="submit">Mettre a disposition</button>
                             </form>
                             <form th:if="${s.statut.name() == 'EN_ATTENTE'}"
                                   th:action="@{'/ecarts/surplus/' + ${s.id} + '/retour'}" method="post"
@@ -73,7 +85,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(surplus)}"><td colspan="8" class="texte-doux">Aucun surplus enregistre.</td></tr>
+                <tr th:if="${#lists.isEmpty(surplus)}"><td colspan="8" class="vide">Aucun surplus enregistre.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -81,18 +93,20 @@
 
     <div class="carte">
         <h2>Reliquats soldes</h2>
-        <table class="table table-sm table-achat mb-0">
-            <thead><tr><th>Commande</th><th>Article</th><th class="text-end">Quantite</th><th>Statut</th></tr></thead>
-            <tbody>
-            <tr th:each="r : ${reliquatsSoldes}">
-                <td th:text="${r.bonCommande.reference}">BC</td>
-                <td th:text="${r.ligneCommande.designation}">Article</td>
-                <td class="text-end" th:text="${r.quantiteRestante}">0</td>
-                <td th:text="${r.statut.libelle}">Solde</td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(reliquatsSoldes)}"><td colspan="4" class="texte-doux">Aucun reliquat solde.</td></tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-sm table-achat align-middle">
+                <thead><tr><th>Commande</th><th>Article</th><th class="text-end">Quantite</th><th>Statut</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${reliquatsSoldes}">
+                    <td th:text="${r.bonCommande.reference}">BC</td>
+                    <td th:text="${r.ligneCommande.designation}">Article</td>
+                    <td class="text-end" th:text="${r.quantiteRestante}">0</td>
+                    <td><span th:replace="~{fragments/common :: statut(${r.statut})}">Solde</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reliquatsSoldes)}"><td colspan="4" class="vide">Aucun reliquat solde.</td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </main>
 <footer th:replace="~{fragments/common :: pied}"></footer>

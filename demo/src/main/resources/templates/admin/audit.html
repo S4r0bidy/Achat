@@ -3,26 +3,33 @@
 <head th:replace="~{fragments/common :: head('Journal d\'audit')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Tracabilite</h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Tracabilite</h1>
+            <p class="page-sous-titre">Historique metier des documents et journal d'audit des actions sensibles.</p>
+        </div>
+    </div>
 
     <div class="row g-3">
         <div class="col-xl-7">
             <div class="carte">
                 <h2>Historique metier</h2>
                 <div class="table-responsive" style="max-height: 620px; overflow-y:auto">
-                    <table class="table table-sm table-achat align-middle mb-0">
+                    <table class="table table-sm table-achat align-middle">
                         <thead><tr><th>Date</th><th>Document</th><th>Action</th><th>Etats</th><th>Auteur</th></tr></thead>
                         <tbody>
                         <tr th:each="h : ${historiques}">
                             <td class="petit" th:text="${h.dateAction}">Date</td>
-                            <td class="petit" th:text="${h.referenceDocument}">REF</td>
+                            <td class="petit fw-semibold" th:text="${h.referenceDocument}">REF</td>
                             <td th:text="${h.action}">Action</td>
                             <td class="petit texte-doux"
                                 th:text="(${h.ancienEtat} != null ? ${h.ancienEtat} + ' -> ' : '') + (${h.nouvelEtat} != null ? ${h.nouvelEtat} : '')">Etat</td>
                             <td class="petit" th:text="${h.utilisateur}">Auteur</td>
                         </tr>
+                        <tr th:if="${#lists.isEmpty(historiques)}"><td colspan="5" class="vide">Aucune entree.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -32,7 +39,7 @@
             <div class="carte">
                 <h2>Journal d'audit</h2>
                 <div class="table-responsive" style="max-height: 620px; overflow-y:auto">
-                    <table class="table table-sm table-achat align-middle mb-0">
+                    <table class="table table-sm table-achat align-middle">
                         <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Cible</th><th>Details</th></tr></thead>
                         <tbody>
                         <tr th:each="a : ${audits}">
@@ -42,7 +49,7 @@
                             <td class="petit" th:text="${a.cible}">Cible</td>
                             <td class="petit texte-doux" th:text="${a.details}">Details</td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(audits)}"><td colspan="5" class="texte-doux">Aucune entree.</td></tr>
+                        <tr th:if="${#lists.isEmpty(audits)}"><td colspan="5" class="vide">Aucune entree.</td></tr>
                         </tbody>
                     </table>
                 </div>

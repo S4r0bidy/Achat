@@ -3,20 +3,20 @@
 <head th:replace="~{fragments/common :: head('Reception')}"></head>
 <body>
 <nav th:replace="~{fragments/common :: navbar}"></nav>
-<main class="container-fluid px-3 py-4">
+<main class="container-fluid px-3 px-lg-4 py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
 
-    <div class="entete-document mb-3">
+    <div class="entete-document">
         <div>
             <h1 class="h4 mb-1" th:text="${reception.reference}">REC</h1>
             <p class="texte-doux mb-0">
-                Commande <a th:href="@{'/commandes/' + ${reception.bonCommande.id}}"
+                Commande <a class="lien-ref" th:href="@{'/commandes/' + ${reception.bonCommande.id}}"
                             th:text="${reception.bonCommande.reference}">BC</a>
                 - BL <span th:text="${reception.numeroBonLivraison}">BL</span>
                 - recue le <span th:text="${reception.dateReception}">date</span>
             </p>
         </div>
-        <span class="badge bg-secondary badge-statut fs-6" th:text="${reception.statut.libelle}">Statut</span>
+        <span th:replace="~{fragments/common :: statut(${reception.statut})}">Statut</span>
     </div>
 
     <div class="row g-3">
@@ -47,7 +47,7 @@
 
             <div class="carte">
                 <h2>Historique</h2>
-                <ul class="list-unstyled chrono mb-0">
+                <ul class="chrono" th:if="${not #lists.isEmpty(historiques)}">
                     <li th:each="h : ${historiques}">
                         <div class="petit d-flex justify-content-between">
                             <strong th:text="${h.action}">Action</strong>
@@ -56,19 +56,20 @@
                         <div class="petit texte-doux" th:text="${h.utilisateur}">Auteur</div>
                     </li>
                 </ul>
+                <p class="aide mb-0" th:if="${#lists.isEmpty(historiques)}">Aucun evenement.</p>
             </div>
         </div>
 
         <div class="col-xl-4">
             <div class="carte">
                 <h2>Validation</h2>
-                <p class="petit texte-doux">
+                <p class="aide">
                     La validation alimente le stock disponible des quantites acceptees, une seule fois.
                     Les surplus partent en quarantaine et les reliquats sont calcules automatiquement.
                 </p>
                 <form th:if="${reception.statut.name() == 'BROUILLON'}"
                       th:action="@{'/receptions/' + ${reception.id} + '/valider'}" method="post">
-                    <button class="btn w-100" style="background-color:#1f6f4a;color:#fff" type="submit">
+                    <button class="btn btn-vert w-100" type="submit">
                         Valider la reception
                     </button>
                 </form>
@@ -78,7 +79,7 @@
             </div>
             <div class="carte" th:if="${not #lists.isEmpty(surplusLignes)}">
                 <h2>Surplus a traiter</h2>
-                <p class="petit texte-doux">Voir la page <a th:href="@{/ecarts}">Ecarts</a> pour la double validation.</p>
+                <p class="aide mb-0">Voir la page <a th:href="@{/ecarts}">Ecarts</a> pour la double validation.</p>
             </div>
         </div>
     </div>

@@ -14,7 +14,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 @Controller
 @RequestMapping("/admin")
@@ -60,8 +59,7 @@ public class AdminController {
                 .orElseThrow(() -> new MetierException("Utilisateur introuvable"));
         utilisateur.setRoles(roles == null ? EnumSet.noneOf(RoleAchat.class) : EnumSet.copyOf(roles));
         utilisateurs.save(utilisateur);
-        AuditService auditService = audit;
-        auditService.audit("HABILITATION", utilisateur.getIdentifiantRh(),
+        audit.audit("HABILITATION", utilisateur.getIdentifiantRh(),
                 "Roles Achat : " + utilisateur.libelleRoles());
         ra.addFlashAttribute("succes", "Roles mis a jour pour " + utilisateur.getNomComplet() + ".");
         return "redirect:/admin/utilisateurs";
@@ -209,10 +207,5 @@ public class AdminController {
         model.addAttribute("historiques", audit.derniersHistoriques());
         model.addAttribute("audits", audit.derniersAudits());
         return "admin/audit";
-    }
-
-    @ModelAttribute("rolesDisponibles")
-    public Set<RoleAchat> rolesDisponibles() {
-        return EnumSet.allOf(RoleAchat.class);
     }
 }

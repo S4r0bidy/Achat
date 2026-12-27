@@ -18,14 +18,11 @@ import java.util.List;
 public class FactureController {
 
     private final FactureService factures;
-    private final PaiementService paiements;
     private final BonCommandeRepository commandes;
     private final AuditService audit;
 
-    public FactureController(FactureService factures, PaiementService paiements,
-                             BonCommandeRepository commandes, AuditService audit) {
+    public FactureController(FactureService factures, BonCommandeRepository commandes, AuditService audit) {
         this.factures = factures;
-        this.paiements = paiements;
         this.commandes = commandes;
         this.audit = audit;
     }
@@ -74,7 +71,6 @@ public class FactureController {
         model.addAttribute("montantPaye", factures.montantPaye(facture));
         model.addAttribute("resteDu", factures.resteDu(facture));
         model.addAttribute("statutPaiement", factures.statutPaiement(facture));
-        model.addAttribute("paiements", paiements.lister());
         model.addAttribute("historiques", audit.historiqueDocument(TypeDocument.FACTURE, id));
         return "factures/detail";
     }

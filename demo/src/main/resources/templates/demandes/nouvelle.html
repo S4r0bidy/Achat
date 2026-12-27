@@ -5,7 +5,16 @@
 <nav th:replace="~{fragments/common :: navbar}"></nav>
 <main class="container py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Nouvelle demande d'achat</h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Nouvelle demande d'achat</h1>
+            <p class="page-sous-titre">Decrivez le besoin, puis ajoutez les articles demandes.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/demandes}">Retour a la liste</a>
+        </div>
+    </div>
 
     <form th:action="@{/demandes}" th:object="${form}" method="post">
         <div class="carte">
@@ -45,33 +54,58 @@
 
         <div class="carte">
             <h2>Lignes de la demande</h2>
-            <p class="petit texte-doux">Les lignes vides sont ignorees. Le prix estime est pre-rempli avec le prix de reference si vous le laissez vide.</p>
+            <p class="aide mb-2">
+                Les lignes vides sont ignorees. Le prix estime est pre-rempli avec le prix de reference
+                de l'article si vous le laissez vide.
+            </p>
             <div class="table-responsive">
-                <table class="table table-achat align-middle">
+                <table class="table table-achat lignes-table align-middle">
                     <thead>
-                    <tr><th style="width:38%">Article</th><th>Quantite</th><th>Prix unitaire estime (Ar)</th><th>Description / precision</th></tr>
+                    <tr>
+                        <th style="width:34%">Article</th>
+                        <th style="width:12%">Quantite</th>
+                        <th style="width:16%">Prix unitaire estime (Ar)</th>
+                        <th style="width:30%">Description / precision</th>
+                        <th style="width:8%" class="text-end">Action</th>
+                    </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="lignesDemande" th:attr="data-index=${#lists.size(form.lignes)}">
                     <tr th:each="ligne, st : *{lignes}">
                         <td>
-                            <select class="form-select form-select-sm"
+                            <select class="form-select form-select-sm js-article"
                                     th:field="*{lignes[__${st.index}__].articleId}">
-                                <option value="">-</option>
+                                <option value="">Choisir un article...</option>
                                 <option th:each="a : ${articles}" th:value="${a.id}"
-                                        th:text="${a.code} + ' - ' + ${a.designation}">Article</option>
+                                        th:text="${a.code} + ' - ' + ${a.designation}"
+                                        th:attr="data-prix=${a.prixReference}">Article</option>
                             </select>
                         </td>
-                        <td><input class="form-control form-control-sm" type="number" step="0.01" min="0"
+                        <td><input class="form-control form-control-sm js-quantite" type="number" step="0.01" min="0"
                                    th:field="*{lignes[__${st.index}__].quantite}"></td>
-                        <td><input class="form-control form-control-sm" type="number" step="0.01" min="0"
-                                   th:field="*{lignes[__${st.index}__].prixEstime}"></td>
+                        <td><input class="form-control form-control-sm js-prix" type="number" step="0.01" min="0"
+                                   placeholder="Auto" th:field="*{lignes[__${st.index}__].prixEstime}"></td>
                         <td><input class="form-control form-control-sm" maxlength="400"
-                                   th:field="*{lignes[__${st.index}__].description}"></td>
+                                   placeholder="Optionnel" th:field="*{lignes[__${st.index}__].description}"></td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-danger btn-supprimer-ligne" type="button"
+                                    title="Supprimer la ligne" aria-label="Supprimer la ligne">&times;</button>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <p class="petit texte-doux mb-0">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                <button class="btn btn-sm btn-outline-secondary" id="ajouterLigne" type="button">
+                    + Ajouter une ligne
+                </button>
+                <div class="total-estime mb-0">
+                    <span>Montant estime :</span>
+                    <strong id="totalEstime">0 Ar</strong>
+                </div>
+            </div>
+
+            <p class="aide mt-3 mb-0">
                 Seuil du circuit simplifie :
                 <span th:text="${#numbers.formatDecimal(seuilSimplifie,1,'POINT',0,'COMMA')} + ' Ar'">0</span>
                 (parametrable). En dessous, le circuit est allege.
@@ -79,12 +113,112 @@
         </div>
 
         <div class="d-flex gap-2">
-            <button class="btn" style="background-color:#1f6f4a;color:#fff" type="submit">Enregistrer en brouillon</button>
+            <button class="btn btn-vert" type="submit">Enregistrer en brouillon</button>
             <a class="btn btn-outline-secondary" th:href="@{/demandes}">Annuler</a>
         </div>
     </form>
+
+    <template id="modeleLigne">
+        <tr>
+            <td>
+                <select class="form-select form-select-sm js-article" name="lignes[__index__].articleId"
+                        id="lignes__index__articleId">
+                    <option value="">Choisir un article...</option>
+                    <option th:each="a : ${articles}" th:value="${a.id}"
+                            th:text="${a.code} + ' - ' + ${a.designation}"
+                            th:attr="data-prix=${a.prixReference}">Article</option>
+                </select>
+            </td>
+            <td><input class="form-control form-control-sm js-quantite" type="number" step="0.01" min="0" value="1"
+                       name="lignes[__index__].quantite" id="lignes__index__quantite"></td>
+            <td><input class="form-control form-control-sm js-prix" type="number" step="0.01" min="0"
+                       placeholder="Auto" name="lignes[__index__].prixEstime" id="lignes__index__prixEstime"></td>
+            <td><input class="form-control form-control-sm" maxlength="400" placeholder="Optionnel"
+                       name="lignes[__index__].description" id="lignes__index__description"></td>
+            <td class="text-end">
+                <button class="btn btn-sm btn-outline-danger btn-supprimer-ligne" type="button"
+                        title="Supprimer la ligne" aria-label="Supprimer la ligne">&times;</button>
+            </td>
+        </tr>
+    </template>
 </main>
 <footer th:replace="~{fragments/common :: pied}"></footer>
 <script th:src="@{/js/bootstrap.bundle.js}"></script>
+<script>
+    (function () {
+        var tbody = document.getElementById('lignesDemande');
+        var boutonAjouter = document.getElementById('ajouterLigne');
+        var modele = document.getElementById('modeleLigne');
+        var totalEl = document.getElementById('totalEstime');
+        if (!tbody || !boutonAjouter || !modele || !totalEl) return;
+        var compteur = parseInt(tbody.getAttribute('data-index'), 10) || 0;
+
+        var format = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+
+        function recalculer() {
+            var total = 0;
+            tbody.querySelectorAll('tr').forEach(function (tr) {
+                var q = parseFloat(tr.querySelector('.js-quantite').value);
+                var p = parseFloat(tr.querySelector('.js-prix').value);
+                if (!isNaN(q) && !isNaN(p)) total += q * p;
+            });
+            totalEl.textContent = format.format(total) + ' Ar';
+        }
+
+        function lier(tr) {
+            var select = tr.querySelector('.js-article');
+            var prix = tr.querySelector('.js-prix');
+            select.addEventListener('change', function () {
+                var option = select.options[select.selectedIndex];
+                var reference = option ? option.getAttribute('data-prix') : null;
+                if (reference && (!prix.value || parseFloat(prix.value) === 0)) {
+                    prix.value = reference;
+                }
+                recalculer();
+            });
+            tr.querySelectorAll('.js-quantite, .js-prix').forEach(function (champ) {
+                champ.addEventListener('input', recalculer);
+            });
+        }
+
+        function vider(tr) {
+            tr.querySelectorAll('input').forEach(function (champ) {
+                champ.value = champ.classList.contains('js-quantite') ? '1' : '';
+            });
+            var select = tr.querySelector('select');
+            if (select) select.value = '';
+        }
+
+        tbody.querySelectorAll('tr').forEach(lier);
+        tbody.addEventListener('click', function (e) {
+            var bouton = e.target.closest('.btn-supprimer-ligne');
+            if (!bouton) return;
+            var tr = bouton.closest('tr');
+            if (tbody.querySelectorAll('tr').length > 1) {
+                tr.remove();
+            } else {
+                vider(tr);
+            }
+            recalculer();
+        });
+
+        boutonAjouter.addEventListener('click', function () {
+            var index = compteur++;
+            var fragment = modele.content.cloneNode(true);
+            fragment.querySelectorAll('[name]').forEach(function (el) {
+                el.setAttribute('name', el.getAttribute('name').replace(/__index__/g, index));
+                if (el.id) el.id = el.id.replace(/__index__/g, index);
+            });
+            tbody.appendChild(fragment);
+            var tr = tbody.lastElementChild;
+            lier(tr);
+            recalculer();
+            var select = tr.querySelector('.js-article');
+            if (select) select.focus();
+        });
+
+        recalculer();
+    })();
+</script>
 </body>
 </html>

@@ -2,6 +2,7 @@ package com.sarobidy.achat.web;
 
 import com.sarobidy.achat.domain.BonCommande;
 import com.sarobidy.achat.domain.Reception;
+import com.sarobidy.achat.domain.StatutSurplus;
 import com.sarobidy.achat.domain.TypeDocument;
 import com.sarobidy.achat.repository.TraitementSurplusRepository;
 import com.sarobidy.achat.service.AuditService;
@@ -65,8 +66,11 @@ public class ReceptionController {
     public String detail(@PathVariable Long id, Model model) {
         Reception reception = receptions.charger(id);
         model.addAttribute("reception", reception);
-        model.addAttribute("surplusLignes", surplus.findByStatutOrderByDateCreationDesc(
-                com.sarobidy.achat.domain.StatutSurplus.EN_ATTENTE));
+        model.addAttribute("surplusLignes", surplus.findByStatutOrderByDateCreationDesc(StatutSurplus.EN_ATTENTE)
+                .stream()
+                .filter(t -> t.getLigneReception() != null && t.getLigneReception().getReception() != null
+                        && id.equals(t.getLigneReception().getReception().getId()))
+                .toList());
         model.addAttribute("historiques", audit.historiqueDocument(TypeDocument.RECEPTION, id));
         return "receptions/detail";
     }

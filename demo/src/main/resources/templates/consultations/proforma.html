@@ -5,33 +5,40 @@
 <nav th:replace="~{fragments/common :: navbar}"></nav>
 <main class="container py-4">
     <div th:replace="~{fragments/common :: alertes}"></div>
-    <h1 class="h4 mb-3">Nouvelle pro-forma - <span th:text="${consultation.reference}">CONS</span></h1>
+
+    <div class="page-entete">
+        <div>
+            <h1 class="page-titre">Nouvelle pro-forma</h1>
+            <p class="page-sous-titre" th:text="'Consultation ' + ${consultation.reference}">CONS</p>
+        </div>
+    </div>
 
     <form th:action="@{'/consultations/' + ${consultation.id} + '/proforma'}" th:object="${form}" method="post">
         <div class="carte">
+            <h2>Informations de l'offre</h2>
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label">Fournisseur</label>
-                    <select class="form-select" th:field="*{fournisseurId}" required>
+                    <label class="form-label" for="fournisseurId">Fournisseur</label>
+                    <select class="form-select" id="fournisseurId" th:field="*{fournisseurId}" required>
                         <option th:each="f : ${consultation.fournisseursSollicites}" th:value="${f.id}"
                                 th:text="${f.nom}">Fournisseur</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Delai livraison (jours)</label>
-                    <input class="form-control" type="number" min="0" th:field="*{delaiLivraisonJours}">
+                    <label class="form-label" for="delaiLivraisonJours">Delai livraison (jours)</label>
+                    <input class="form-control" type="number" min="0" id="delaiLivraisonJours" th:field="*{delaiLivraisonJours}">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Delai paiement (jours)</label>
-                    <input class="form-control" type="number" min="0" th:field="*{delaiPaiementJours}">
+                    <label class="form-label" for="delaiPaiementJours">Delai paiement (jours)</label>
+                    <input class="form-control" type="number" min="0" id="delaiPaiementJours" th:field="*{delaiPaiementJours}">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Validite de l'offre</label>
-                    <input class="form-control" type="date" th:field="*{dateValidite}">
+                    <label class="form-label" for="dateValidite">Validite de l'offre</label>
+                    <input class="form-control" type="date" id="dateValidite" th:field="*{dateValidite}">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Conditions</label>
-                    <input class="form-control" maxlength="600" th:field="*{conditions}">
+                    <label class="form-label" for="conditions">Conditions</label>
+                    <input class="form-control" maxlength="600" id="conditions" th:field="*{conditions}">
                 </div>
             </div>
         </div>
@@ -41,7 +48,7 @@
             <div class="table-responsive">
                 <table class="table table-achat align-middle">
                     <thead>
-                    <tr><th>Article</th><th class="text-end">Quantite (max a acheter)</th>
+                    <tr><th style="width:40%">Article</th><th class="text-end">Quantite (max a acheter)</th>
                         <th class="text-end">Prix unitaire HT</th><th class="text-end">TVA %</th></tr>
                     </thead>
                     <tbody>
@@ -60,10 +67,14 @@
                     </tbody>
                 </table>
             </div>
+            <p class="aide mb-0">
+                Laissez une quantite a zero pour exclure la ligne de l'offre. La quantite ne peut pas depasser
+                la quantite a acheter.
+            </p>
         </div>
 
         <div class="d-flex gap-2">
-            <button class="btn" style="background-color:#1f6f4a;color:#fff" type="submit">Enregistrer l'offre</button>
+            <button class="btn btn-vert" type="submit">Enregistrer l'offre</button>
             <a class="btn btn-outline-secondary" th:href="@{'/consultations/' + ${consultation.id}}">Retour</a>
         </div>
     </form>
